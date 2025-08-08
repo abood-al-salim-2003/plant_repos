@@ -7,7 +7,7 @@ use App\Http\Controllers\Task\TaskController;
 use App\Http\Controllers\Inventory\InventoryController;
 use App\Http\Controllers\CropSale\CropSaleController;
 use App\Http\Controllers\Equipment\EquipmentController;
-
+use App\Http\Controllers\FinancialRecord\FinancialRecordController;
 use Illuminate\Http\Request;
 
 Route::middleware('auth:user')->get('/user', function (Request $request) {
@@ -78,4 +78,12 @@ Route::middleware('auth:user')->prefix('equipment')->controller(EquipmentControl
 });
 
 
+Route::middleware('auth:user')->prefix('equipment')->controller(FinancialRecordController::class)->group(function () {
+        Route::post('/add-financialrecord', 'store');
+        Route::put('/update-financialrecord/{id}', 'update');
+        Route::get('/filter-financialrecord', 'filter');
+        Route::get('/show-all-financialrecord', 'index');
+        Route::delete('/delete-financialrecord/{id}', 'destroy');
+
+});
 
