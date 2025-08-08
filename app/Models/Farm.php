@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Farm extends Model
 {
     use HasFactory;
+    protected $table = 'farms';
 
     protected $fillable = [
         'user_id',

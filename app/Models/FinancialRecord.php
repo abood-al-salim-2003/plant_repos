@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class FinancialRecord extends Model
 {
     use HasFactory;
+    protected $table = 'financial_records';
 
     protected $fillable = [
         'user_id',

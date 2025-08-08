@@ -2,6 +2,7 @@
 
 namespace App\Http;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
 
 class Kernel extends HttpKernel
@@ -67,4 +68,10 @@ class Kernel extends HttpKernel
         'auth.user' => \Tymon\JWTAuth\Http\Middleware\Authenticate::class,
 
     ];
+
+    protected function schedule(Schedule $schedule)
+        {
+            $schedule->command('tasks:send-reminders')->dailyAt('08:00'); // كل يوم الساعة 8 صباحاً
+        }
+
 }

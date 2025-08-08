@@ -31,9 +31,7 @@ class TaskController extends Controller
         $this->taskFilterService = $taskFilterService;
         $this->taskDeleteService = $taskDeleteService;
     }
-    /**
-     * إنشاء مهمة جديدة
-     */
+
     public function store(TaskRequest $request)
     {
         return $this->taskAddService->createTask($request);

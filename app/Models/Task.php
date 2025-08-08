@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Task extends Model
 {
     use HasFactory;
-
+    protected $table ='tasks';
     protected $fillable = [
         'user_id',
         'farm_id',
@@ -18,6 +18,9 @@ class Task extends Model
         'repeat_interval',
         'status',
         'priority',
+    ];
+    protected $casts = [
+        'date' => 'date',
     ];
 
     public function user()
@@ -29,4 +32,6 @@ class Task extends Model
     {
         return $this->belongsTo(Farm::class);
     }
+
+
 }
