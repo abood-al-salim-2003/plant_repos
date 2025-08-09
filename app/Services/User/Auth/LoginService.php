@@ -49,7 +49,7 @@ class LoginService
 
             // محاولة تسجيل الدخول وتوليد التوكن
             if (! $token = JWTAuth::attempt($credentials)) {
-                return $this->result = new OperationResult('Unauthorized', response(), 401);
+                return $this->result = new OperationResult('كلمة المرور غير صحيحة', response(), 401);
             }
 
             // جلب المستخدم

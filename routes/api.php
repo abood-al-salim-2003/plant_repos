@@ -1,7 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Auth\Admin\AuthAdminController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\User\AuthController;
+use App\Http\Controllers\Compliant\Admin\ListCompliantController;
+use App\Http\Controllers\Compliant\User\AddCompliantController;
 use App\Http\Controllers\Farm\FarmController;
 use App\Http\Controllers\Task\TaskController;
 use App\Http\Controllers\Inventory\InventoryController;
@@ -14,7 +18,7 @@ Route::middleware('auth:user')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-Route::prefix('auth')->controller(AuthController::class)->group(function () {
+Route::prefix('user/auth')->controller(AuthController::class)->group(function () {
     Route::post('password/forgot-password/{broker}', 'forgotPassword')->middleware('guest:user');
     Route::post('/register', 'register');
     Route::post('/login', 'login');
@@ -24,18 +28,18 @@ Route::prefix('auth')->controller(AuthController::class)->group(function () {
 
 
 
-Route::middleware('auth:user')->prefix('farm')->controller(FarmController::class)->group(function () {
+Route::middleware('auth:user')->prefix('user/farm')->controller(FarmController::class)->group(function () {
     Route::post('/add-farm', 'store');
     Route::post('/update-farm/{id}', 'update');
     Route::delete('/delete-farm/{id}', 'destroy');
-    Route::get('/show-all-farm', 'index');
+    Route::get('/show-all-farms', 'index');
     Route::get('/filter-farm', 'filter');
 
 });
 
 
 
-Route::middleware('auth:user')->prefix('task')->controller(TaskController::class)->group(function () {
+Route::middleware('auth:user')->prefix('user/task')->controller(TaskController::class)->group(function () {
     Route::post('/add-task', 'store');
     Route::put('/update-task/{id}', 'update');
     Route::get('/show-all-tasks', 'index');
@@ -46,10 +50,10 @@ Route::middleware('auth:user')->prefix('task')->controller(TaskController::class
 
 
 
-Route::middleware('auth:user')->prefix('inventory')->controller(InventoryController::class)->group(function () {
+Route::middleware('auth:user')->prefix('user/inventory')->controller(InventoryController::class)->group(function () {
     Route::post('/add-inventory',  'store');
     Route::put('/edit-inventory/{id}', 'update');
-    Route::get('/show-inventory', 'index');
+    Route::get('/show-all-inventories', 'index');
     Route::get('/filter-inventory',  'filter');
     Route::delete('/delete-inventory/{id}','delete');
 
@@ -57,8 +61,8 @@ Route::middleware('auth:user')->prefix('inventory')->controller(InventoryControl
 
 
 
-Route::middleware('auth:user')->prefix('cropsale')->controller(CropSaleController::class)->group(function () {
-    Route::post('/add-crop-sales', 'store');
+Route::middleware('auth:user')->prefix('user/crop-sale')->controller(CropSaleController::class)->group(function () {
+    Route::post('/add-crop-sale', 'store');
     Route::get('/filter-crop-sales', 'filter');
     Route::put('/update-crop-sales', 'update');
     Route::get('/show-all-crop-sales', 'index');
@@ -78,7 +82,7 @@ Route::middleware('auth:user')->prefix('equipment')->controller(EquipmentControl
 });
 
 
-Route::middleware('auth:user')->prefix('equipment')->controller(FinancialRecordController::class)->group(function () {
+Route::middleware('auth:user')->prefix('financialrecord')->controller(FinancialRecordController::class)->group(function () {
         Route::post('/add-financialrecord', 'store');
         Route::put('/update-financialrecord/{id}', 'update');
         Route::get('/filter-financialrecord', 'filter');
@@ -86,4 +90,25 @@ Route::middleware('auth:user')->prefix('equipment')->controller(FinancialRecordC
         Route::delete('/delete-financialrecord/{id}', 'destroy');
 
 });
+
+
+Route::post('admin/auth/login', [AuthAdminController::class, 'login']);
+Route::post('admin/auth/logout', [AuthAdminController::class, 'logout'])->middleware('auth:admin');
+
+Route::prefix('admin')->controller(AdminController::class)->group(function () {
+    Route::get('/show-all-users', 'index')->middleware('auth:admin');
+
+});
+
+Route::prefix('admin/compliant')->controller(ListCompliantController::class)->group(function () {
+    Route::get('/show-all-compliant', 'index')->middleware('auth:admin');
+
+});
+
+Route::prefix('user/compliant')->controller(AddCompliantController::class)->group(function () {
+    Route::post('/add-compliant', 'store')->middleware('auth:user');
+
+});
+
+
 

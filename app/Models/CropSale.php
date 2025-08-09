@@ -25,6 +25,14 @@ class CropSale extends Model
         'notes',
     ];
 
+    protected $casts = [
+        'sale_date'      => 'date',      // أو 'datetime' حسب نوع العمود
+        'delivery_date'  => 'date',
+        'quantity'       => 'float',
+        'price_per_unit' => 'float',
+        'total_price'    => 'float',
+    ];
+
     public function user()
     {
         return $this->belongsTo(User::class);

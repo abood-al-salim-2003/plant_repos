@@ -15,8 +15,13 @@ class InventoryEditService
     public function updateInventory(InventoryRequest $request, $id)
     {
         // البحث عن المخزون والتأكد أنه للمستخدم الحالي
-        $inventory = Inventory::where('user_id', Auth::id())->findOrFail($id);
-
+        $inventory = Inventory::where('user_id', Auth::id())->find($id);
+        if (!$inventory){
+        return response()->json([
+            'message' => 'هذا المخزون غير موجود أو لا تملك صلاحيات التعديل',
+            'data'    => []
+        ]);
+        }
         // التعديل
         $inventory->update([
             'name'            => $request->name,
