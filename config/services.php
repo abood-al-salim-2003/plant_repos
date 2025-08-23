@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+
+    'ai_gateway' => [
+        'base' => env('AI_GATEWAY_BASE', 'http://127.0.0.1:8000'),
+    ],
+
+
 ];

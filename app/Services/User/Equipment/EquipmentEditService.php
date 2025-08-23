@@ -9,7 +9,14 @@ class EquipmentEditService
 {
     public function updateEquipment($request, $id)
     {
-        $equipment = Equipment::where('user_id', Auth::id())->findOrFail($id);
+        $equipment = Equipment::where('user_id', Auth::id())->find($id);
+
+        if (!$equipment){
+            return response()->json([
+            'message' => ' لا تملك الصلاحيات للتعديل على هذه الأداة',
+            'data' => []
+        ]);
+            }
 
         $equipment->update($request->only([
             'name',

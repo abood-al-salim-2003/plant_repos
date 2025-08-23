@@ -1,10 +1,13 @@
 <?php
-
+use App\Http\Controllers\Auth\PasswordOtpController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Auth\User\AuthController;
 
-// Route::prefix('auth')->controller(AuthController::class)->group(function () {
-//     Route::post('/register', 'register');
-//     Route::post('/login', 'login');
-//     Route::post('/logout', 'logout')->middleware('auth:admin');
-// });
+Route::prefix('user/auth/password/otp')->group(function () {
+    Route::get('/', [PasswordOtpController::class, 'showForm'])
+        ->middleware('guest')
+        ->name('password.otp.form');
+
+    Route::post('/reset', [PasswordOtpController::class, 'resetFromBlade'])
+        ->middleware('guest')
+        ->name('password.otp.reset.web');
+});

@@ -1,5 +1,5 @@
 <?php
-
+use App\Http\Controllers\Auth\PasswordOtpController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Auth\Admin\AuthAdminController;
 use Illuminate\Support\Facades\Route;
@@ -12,20 +12,26 @@ use App\Http\Controllers\Inventory\InventoryController;
 use App\Http\Controllers\CropSale\CropSaleController;
 use App\Http\Controllers\Equipment\EquipmentController;
 use App\Http\Controllers\FinancialRecord\FinancialRecordController;
+use App\Http\Controllers\Report\ReportController;
 use Illuminate\Http\Request;
 
 Route::middleware('auth:user')->get('/user', function (Request $request) {
     return $request->user();
 });
 
+
+Route::prefix('user/auth/password/otp')->group(function () {
+    Route::post('/send',   [PasswordOtpController::class, 'send']);
+    Route::post('/reset',  [PasswordOtpController::class, 'reset']);
+    Route::post('/resend', [PasswordOtpController::class, 'resend']);
+});
+
 Route::prefix('user/auth')->controller(AuthController::class)->group(function () {
-    Route::post('password/forgot-password/{broker}', 'forgotPassword')->middleware('guest:user');
     Route::post('/register', 'register');
     Route::post('/login', 'login');
     Route::post('/logout', 'logout')->middleware('auth:user');
 
 });
-
 
 
 Route::middleware('auth:user')->prefix('user/farm')->controller(FarmController::class)->group(function () {
@@ -64,7 +70,7 @@ Route::middleware('auth:user')->prefix('user/inventory')->controller(InventoryCo
 Route::middleware('auth:user')->prefix('user/crop-sale')->controller(CropSaleController::class)->group(function () {
     Route::post('/add-crop-sale', 'store');
     Route::get('/filter-crop-sales', 'filter');
-    Route::put('/update-crop-sales', 'update');
+    Route::put('/update-crop-sales/{id}', 'update');
     Route::get('/show-all-crop-sales', 'index');
     Route::delete('delete-crop-sales/{id}', 'delete');
 
@@ -72,7 +78,7 @@ Route::middleware('auth:user')->prefix('user/crop-sale')->controller(CropSaleCon
 
 
 
-Route::middleware('auth:user')->prefix('equipment')->controller(EquipmentController::class)->group(function () {
+Route::middleware('auth:user')->prefix('user/equipment')->controller(EquipmentController::class)->group(function () {
         Route::post('/add-equipments', 'store');
         Route::put('/update-equipments/{id}', 'update');
         Route::get('/filter-equipments', 'filter');
@@ -82,11 +88,11 @@ Route::middleware('auth:user')->prefix('equipment')->controller(EquipmentControl
 });
 
 
-Route::middleware('auth:user')->prefix('financialrecord')->controller(FinancialRecordController::class)->group(function () {
+Route::middleware('auth:user')->prefix('user/financialrecord')->controller(FinancialRecordController::class)->group(function () {
         Route::post('/add-financialrecord', 'store');
         Route::put('/update-financialrecord/{id}', 'update');
         Route::get('/filter-financialrecord', 'filter');
-        Route::get('/show-all-financialrecord', 'index');
+        Route::get('/show-all-financialrecords', 'index');
         Route::delete('/delete-financialrecord/{id}', 'destroy');
 
 });
@@ -111,4 +117,15 @@ Route::prefix('user/compliant')->controller(AddCompliantController::class)->grou
 });
 
 
+Route::prefix('user/report')->controller(ReportController::class)->group(function () {
+    Route::get('/summary', 'summary')->middleware('auth:user');
 
+});
+
+
+
+use App\Http\Controllers\AiController;
+
+Route::post('/ai/vision/triage', [AiController::class, 'triage']);
+Route::get('/ai/kbs/symptoms',    [AiController::class, 'symptoms']);
+Route::post('/ai/kbs/diagnose',   [AiController::class, 'diagnose']);

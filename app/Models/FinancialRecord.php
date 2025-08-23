@@ -20,6 +20,11 @@ class FinancialRecord extends Model
         'reference_number',
     ];
 
+        protected $casts = [
+        'date'      => 'date',      // أو 'datetime' حسب نوع العمود
+        'amount'       => 'float',
+    ];
+
     public function user()
     {
         return $this->belongsTo(User::class);
