@@ -61,7 +61,7 @@ class PasswordOtpController extends Controller
         $user->notify(new OtpResetPassword($code));
 
         return response()->json([
-            'message' => 'تم إرسال الرمز إن كان البريد موجودًا لدينا.',
+            'message' => 'يرجى التحقق من بريدك الالكتروني ',
             // لتجارب التطوير فقط — لا تُرجعه في الإنتاج
             // 'debug_code' => $code,
         ]);
