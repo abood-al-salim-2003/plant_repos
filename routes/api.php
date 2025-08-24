@@ -1,6 +1,7 @@
 <?php
 use App\Http\Controllers\Auth\PasswordOtpController;
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Ai\AiDiagnoseController;
 use App\Http\Controllers\Auth\Admin\AuthAdminController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\User\AuthController;
@@ -123,9 +124,10 @@ Route::prefix('user/report')->controller(ReportController::class)->group(functio
 });
 
 
+Route::middleware('auth:user')->prefix('user/ai/cnn')->controller(EquipmentController::class)->group(function () {
 
-use App\Http\Controllers\AiController;
+Route::post('/diagnose', [AiDiagnoseController::class, 'diagnose_cnn']);
+Route::post('/diagnose/confirm', [AiDiagnoseController::class, 'confirmSymptoms']);
 
-Route::post('/ai/vision/triage', [AiController::class, 'triage']);
-Route::get('/ai/kbs/symptoms',    [AiController::class, 'symptoms']);
-Route::post('/ai/kbs/diagnose',   [AiController::class, 'diagnose']);
+});
+

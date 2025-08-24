@@ -36,8 +36,11 @@ return [
     ],
 
 
-    'ai_gateway' => [
-        'base' => env('AI_GATEWAY_BASE', 'http://127.0.0.1:8000'),
+    'fastapi' => [
+        'url' => env('FASTAPI_URL', 'http://127.0.0.1:8001'),
+    ],
+    'kbs'     => [
+        'url' => env('KBS_URL', 'http://127.0.0.1:9000')
     ],
 
 
