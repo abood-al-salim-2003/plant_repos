@@ -3,6 +3,9 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Support\Facades\Auth;
 
 class InventoryRequest extends FormRequest
 {
@@ -11,7 +14,7 @@ class InventoryRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return Auth::guard('user')->check();
     }
 
     /**
@@ -46,5 +49,16 @@ class InventoryRequest extends FormRequest
             'unit.in'                => 'وحدة القياس يجب أن تكون من القائمة المسموحة.',
             'expiry_date.after_or_equal' => 'تاريخ الانتهاء يجب أن يكون بعد أو يساوي تاريخ الشراء.',
         ];
+    }
+
+        protected function failedValidation(Validator $validator)
+    {
+        throw new HttpResponseException(
+            response()->json([
+                'ok' => false,
+                'message' => 'Validation error',
+                'errors' => $validator->errors(),
+            ], 422)
+        );
     }
 }

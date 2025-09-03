@@ -14,7 +14,7 @@ class EquipmentAddService
     {
         $data = $request->validated();
 
-        $data['user_id'] = Auth::id();
+        $data['user_id'] = Auth::guard('user')->id();
 
         $equipment = Equipment::create($data);
 

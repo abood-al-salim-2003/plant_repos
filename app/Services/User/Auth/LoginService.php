@@ -2,43 +2,16 @@
 
 namespace App\Services\User\Auth;
 
-use App\Models\Admin;
 use App\Models\User;
 use App\ResponseManger\OperationResult;
 use Exception;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Tymon\JWTAuth\Facades\JWTAuth;
-
 
 class LoginService
 {
-
     public OperationResult $result;
-
-
-    protected function getUser($email)
-    {
-        return User::whereEmail($email)->first();
-    }
-
-
-    protected function isValidData($data)
-    {
-        return auth('user')->attempt($data) ;
-    }
-
-    // public function isVerified($user)
-    // {
-    //     return $user->email_verified_at;
-    // }
-
-    // public function storeFirebaseToken(User $user , $token)
-    // {
-    //     $user->firebase_token = $token;
-
-    //     $user->save();
-    // }
 
     public function login($request)
     {
@@ -46,20 +19,22 @@ class LoginService
             DB::beginTransaction();
 
             $credentials = $request->only('email', 'password');
+            $remember    = (bool) $request->boolean('remember');
 
-            // محاولة تسجيل الدخول وتوليد التوكن
-            if (! $token = JWTAuth::attempt($credentials)) {
+            // محاولة تسجيل الدخول عبر جلسة
+            if (! Auth::guard('user')->attempt($credentials, $remember)) {
                 return $this->result = new OperationResult('كلمة المرور غير صحيحة', response(), 401);
             }
 
-            // جلب المستخدم
-            $user = JWTAuth::user();
+            // لأمان الجلسة
+            $request->session()->regenerate();
+
+            $user = Auth::guard('user')->user();
 
             DB::commit();
 
-            // ✅ إرجاع التوكن والمستخدم
+            // لا نُرجع توكن الآن؛ فقط بيانات المستخدم ورسالة نجاح
             return $this->result = new OperationResult('Login successfully', [
-                'token' => $token,
                 'user' => $user,
             ], 200);
 

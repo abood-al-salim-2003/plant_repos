@@ -3,20 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Tymon\JWTAuth\Contracts\JWTSubject;
+use Illuminate\Notifications\Notifiable;
 
-class Admin extends Authenticatable implements JWTSubject
+class Admin extends Authenticatable
 {
-    protected $fillable = ['name', 'email', 'password'];
-    protected $hidden = ['password'];
+    use Notifiable;
 
-    public function getJWTIdentifier()
-    {
-        return $this->getKey();
-    }
+    protected $table = 'admins';
 
-    public function getJWTCustomClaims()
-    {
-        return [];
-    }
+    protected $fillable = ['name','email','password'];
+
+    protected $hidden = ['password','remember_token'];
 }

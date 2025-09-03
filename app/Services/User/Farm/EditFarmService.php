@@ -15,7 +15,7 @@ class EditFarmService
     public function updateFarm(FarmRequest $request, $id)
     {
         $farm = Farm::where('id', $id)
-                    ->where('user_id', Auth::id())
+                    ->where('user_id', Auth::guard('user')->id())
                     ->first();
 
         if (!$farm) {

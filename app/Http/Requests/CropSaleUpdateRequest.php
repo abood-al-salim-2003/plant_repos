@@ -3,13 +3,16 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Contracts\Validation\Validator;
 
 class CropSaleUpdateRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true; // عدّلها لو عندك صلاحيات خاصة
-    }
+         public function authorize(): bool
+        {
+            return Auth::guard('user')->check();
+        }
 
     public function rules(): array
     {
@@ -26,5 +29,16 @@ class CropSaleUpdateRequest extends FormRequest
             'delivery_location'=> 'sometimes|nullable|string|max:255',
             'notes'           => 'sometimes|nullable|string',
         ];
+    }
+
+        protected function failedValidation(Validator $validator)
+    {
+        throw new HttpResponseException(
+            response()->json([
+                'ok' => false,
+                'message' => 'Validation error',
+                'errors' => $validator->errors(),
+            ], 422)
+        );
     }
 }

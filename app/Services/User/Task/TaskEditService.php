@@ -12,7 +12,7 @@ class TaskEditService
     public function updateTask(TaskRequest $request, $id)
     {
         $task = Task::where('id', $id)
-                    ->where('user_id', Auth::id())
+                    ->where('user_id', Auth::guard('user')->id())
                     ->first();
 
         if (! $task) {
@@ -20,6 +20,7 @@ class TaskEditService
         }
 
         $task->update($request->validated());
+        $task->refresh()->load('farm');
 
         return response()->json([
             'message' => 'تم تعديل المهمة بنجاح',

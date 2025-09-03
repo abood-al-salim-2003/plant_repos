@@ -8,48 +8,79 @@ use Illuminate\Support\Facades\Auth;
 
 class InventoryFilterService
 {
-
     public function filter(array $filters)
     {
-        $query = Inventory::query()->where('user_id', Auth::id());
+        $userId = Auth::guard('user')->id();
 
-        if (!empty($filters['name'])) {
-            $query->where('name', 'like', '%' . $filters['name'] . '%');
+        // أعمدة LIKE النصية
+        $likeColumns = ['name', 'type', 'unit', 'supplier', 'storage_location', 'notes'];
+
+        $query = Inventory::query()->where('user_id', $userId);
+
+        // 1) بحث عام q عبر أعمدة نصية
+        if (!empty($filters['q']) && is_string($filters['q'])) {
+            $q = trim($filters['q']);
+            $q = str_replace('%', '\%', $q);
+            $query->where(function ($w) use ($likeColumns, $q) {
+                foreach ($likeColumns as $col) {
+                    $w->orWhere($col, 'like', "%{$q}%");
+                }
+            });
         }
 
-        if (!empty($filters['type'])) {
-            $query->where('type', 'like', '%' . $filters['type'] . '%');
+        // 2) فلاتر نصية منفصلة
+        foreach ($likeColumns as $col) {
+            if (array_key_exists($col, $filters)) {
+                $v = is_string($filters[$col]) ? trim($filters[$col]) : null;
+                if ($v !== null && $v !== '') {
+                    $v = str_replace('%', '\%', $v);
+                    $query->where($col, 'like', "%{$v}%");
+                }
+            }
         }
 
-        if (!empty($filters['supplier'])) {
-            $query->where('supplier', 'like', '%' . $filters['supplier'] . '%');
+        // 3) مدى الكمية
+        if (isset($filters['min_quantity']) && $filters['min_quantity'] !== '') {
+            $query->where('quantity', '>=', (float)$filters['min_quantity']);
+        }
+        if (isset($filters['max_quantity']) && $filters['max_quantity'] !== '') {
+            $query->where('quantity', '<=', (float)$filters['max_quantity']);
         }
 
-        if (!empty($filters['storage_location'])) {
-            $query->where('storage_location', 'like', '%' . $filters['storage_location'] . '%');
+        // 4) مدى تاريخ الشراء
+        if (!empty($filters['purchase_from'])) {
+            $query->whereDate('purchase_date', '>=', $filters['purchase_from']);
+        }
+        if (!empty($filters['purchase_to'])) {
+            $query->whereDate('purchase_date', '<=', $filters['purchase_to']);
         }
 
-        if (!empty($filters['purchase_date'])) {
-            $query->whereDate('purchase_date', $filters['purchase_date']);
+        // 5) مدى تاريخ الانتهاء
+        if (!empty($filters['expiry_from'])) {
+            $query->whereDate('expiry_date', '>=', $filters['expiry_from']);
+        }
+        if (!empty($filters['expiry_to'])) {
+            $query->whereDate('expiry_date', '<=', $filters['expiry_to']);
         }
 
-        if (!empty($filters['expiry_date'])) {
-            $query->whereDate('expiry_date', $filters['expiry_date']);
+        // 6) الترتيب
+        $sortable = ['name', 'quantity', 'purchase_date', 'expiry_date', 'created_at', 'updated_at'];
+        $sortBy  = in_array(($filters['sort_by'] ?? ''), $sortable, true) ? $filters['sort_by'] : 'created_at';
+        $sortDir = strtolower($filters['sort_dir'] ?? 'desc');
+        $sortDir = in_array($sortDir, ['asc', 'desc'], true) ? $sortDir : 'desc';
+        $query->orderBy($sortBy, $sortDir);
+
+        // 7) حد أقصى
+        if (isset($filters['limit']) && (int)$filters['limit'] > 0) {
+            $query->limit((int)$filters['limit']);
         }
 
-        if (!empty($filters['max_quantity'])) {
-            $query->where('quantity', '<=', $filters['max_quantity']);
-        }
-
-        if (!empty($filters['min_quantity'])) {
-            $query->where('quantity', '>=', $filters['min_quantity']);
-        }
-
-        $inventories = $query->get();
+        $items = $query->get();
 
         return response()->json([
             'message' => 'نتائج الفلترة',
-            'data'    => InventoryResource::collection($inventories),
+            'data'    => InventoryResource::collection($items),
+            'filters' => $filters,
         ]);
     }
 }

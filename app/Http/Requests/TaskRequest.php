@@ -3,12 +3,14 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Support\Facades\Auth;
 class TaskRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return Auth::guard('user')->check();
     }
 
     public function rules(): array
@@ -35,5 +37,17 @@ class TaskRequest extends FormRequest
             'status.in' => 'الحالة يجب أن تكون إما: قيد التنفيذ، منجزة، أو مؤجلة.',
             'priority.in' => 'الأولوية يجب أن تكون: عالية، متوسطة، أو منخفضة.',
         ];
+    }
+
+
+        protected function failedValidation(Validator $validator)
+    {
+        throw new HttpResponseException(
+            response()->json([
+                'ok' => false,
+                'message' => 'Validation error',
+                'errors' => $validator->errors(),
+            ], 422)
+        );
     }
 }

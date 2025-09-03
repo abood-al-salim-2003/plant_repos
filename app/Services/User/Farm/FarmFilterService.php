@@ -8,46 +8,88 @@ use Illuminate\Support\Facades\Auth;
 
 class FarmFilterService
 {
-   public function filter(array $filters)
+    public function filter(array $filters)
     {
-        $query = Farm::query()->where('user_id', Auth::id());
+        $userId = Auth::guard('user')->id();
 
+        // أعمدة LIKE (نصية)
+        $likeColumns = ['name', 'location', 'crop_type', 'irrigation_type', 'soil_type', 'notes'];
 
-        if (isset($filters['name'])) {
-            $query->where('name', 'like', '%' . $filters['name'] . '%');
+        $query = Farm::query()
+            ->where('user_id', $userId);
+
+        // 1) بحث عام across columns: q
+        if (!empty($filters['q']) && is_string($filters['q'])) {
+            $q = trim($filters['q']);
+            $q = str_replace('%', '\%', $q); // هروب %
+            $query->where(function ($w) use ($likeColumns, $q) {
+                foreach ($likeColumns as $col) {
+                    $w->orWhere($col, 'like', "%{$q}%");
+                }
+            });
         }
 
-        if (isset($filters['location'])) {
-            $query->where('location', 'like', '%' . $filters['location'] . '%');
+        // 2) فلاتر نصية لكل عمود (LIKE)
+        foreach ($likeColumns as $col) {
+            if (array_key_exists($col, $filters)) {
+                $v = is_string($filters[$col]) ? trim($filters[$col]) : null;
+                if ($v !== null && $v !== '') {
+                    $v = str_replace('%', '\%', $v);
+                    $query->where($col, 'like', "%{$v}%");
+                }
+            }
         }
 
-        if (isset($filters['area'])) {
-            $query->where('area', 'like', '%' . $filters['area'] . '%');
+        // 3) مدى المساحة
+        if (isset($filters['area_min']) && $filters['area_min'] !== '') {
+            $query->where('area', '>=', (float) $filters['area_min']);
+        }
+        if (isset($filters['area_max']) && $filters['area_max'] !== '') {
+            $query->where('area', '<=', (float) $filters['area_max']);
         }
 
-        if (isset($filters['crop_type'])) {
-            $query->where('type', 'like', '%' . $filters['crop_type'] . '%');
+        // 4) الحالة: قيمة واحدة أو مصفوفة
+        if (array_key_exists('status', $filters)) {
+            $status = $filters['status'];
+            if (is_array($status)) {
+                $status = array_values(array_filter($status, fn($v) => is_string($v) && $v !== ''));
+                if ($status) {
+                    $query->whereIn('status', $status);
+                }
+            } else {
+                $status = trim((string) $status);
+                if ($status !== '') {
+                    $query->where('status', $status); // أو like لو حاب
+                }
+            }
         }
 
-        if (isset($filters['irrigation_type'])) {
-            $query->where('irrigation_type', 'like', '%' . $filters['irrigation_type'] . '%');
+        // 5) مدى التاريخ (الإنشاء)
+        if (!empty($filters['created_from'])) {
+            $query->whereDate('created_at', '>=', $filters['created_from']);
+        }
+        if (!empty($filters['created_to'])) {
+            $query->whereDate('created_at', '<=', $filters['created_to']);
         }
 
-        if (isset($filters['soil_type'])) {
-            $query->where('soil_type', 'like', '%' . $filters['soil_type'] . '%');
+        // 6) الترتيب
+        $sortable = ['name', 'area', 'created_at', 'updated_at'];
+        $sortBy  = in_array(($filters['sort_by'] ?? ''), $sortable, true) ? $filters['sort_by'] : 'created_at';
+        $sortDir = strtolower($filters['sort_dir'] ?? 'desc');
+        $sortDir = in_array($sortDir, ['asc', 'desc'], true) ? $sortDir : 'desc';
+        $query->orderBy($sortBy, $sortDir);
+
+        // 7) حد أقصى اختياري
+        if (isset($filters['limit']) && (int) $filters['limit'] > 0) {
+            $query->limit((int) $filters['limit']);
         }
-
-
-        if (isset($filters['status'])) {
-            $query->where('soil_type', 'like', '%' . $filters['status'] . '%');
-        }
-
 
         $farms = $query->get();
 
         return response()->json([
             'message' => 'نتائج الفلترة',
-            'data' => FarmResource::collection($farms),
+            'data'    => FarmResource::collection($farms),
+            'filters' => $filters,
         ]);
     }
 }

@@ -4,12 +4,15 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Contracts\Validation\Validator;
 
 class FinancialRecordRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return Auth::guard('user')->check();
     }
 
     public function rules(): array
@@ -51,5 +54,16 @@ class FinancialRecordRequest extends FormRequest
             'date.required'      => 'حقل التاريخ مطلوب.',
             'date.date'          => 'صيغة التاريخ غير صحيحة.',
         ];
+    }
+
+        protected function failedValidation(Validator $validator)
+    {
+        throw new HttpResponseException(
+            response()->json([
+                'ok' => false,
+                'message' => 'Validation error',
+                'errors' => $validator->errors(),
+            ], 422)
+        );
     }
 }

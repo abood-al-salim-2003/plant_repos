@@ -11,7 +11,7 @@ class CropSaleListService
 
     public function listUserCropSales()
     {
-        $sales = CropSale::where('user_id', Auth::id())
+        $sales = CropSale::where('user_id', Auth::guard('user')->id())
             ->orderBy('sale_date', 'desc')
             ->get();
 

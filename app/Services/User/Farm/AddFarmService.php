@@ -15,7 +15,7 @@ class AddFarmService
     public function createFarm(FarmRequest $request)
     {
         $data = $request->validated();
-        $data['user_id'] = Auth::id();
+        $data['user_id'] = Auth::guard('user')->id();
 
         $farm = Farm::create($data);
 
@@ -30,7 +30,8 @@ class AddFarmService
      */
     public function listUserFarms()
     {
-        $farms = Farm::where('user_id', Auth::id())->get();
+
+        $farms = Farm::where('user_id', Auth::guard('user')->id())->get();
 
         return response()->json([
             'message' => 'قائمة المزارع الخاصة بك',

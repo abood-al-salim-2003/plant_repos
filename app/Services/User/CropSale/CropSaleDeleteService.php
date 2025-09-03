@@ -12,7 +12,7 @@ class CropSaleDeleteService
      */
     public function delete($id)
     {
-        $sale = CropSale::where('user_id', Auth::id())->find($id);
+        $sale = CropSale::where('user_id', Auth::guard('user')->id())->find($id);
 
         if (!$sale) {
             return response()->json([

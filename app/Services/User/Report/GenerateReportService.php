@@ -20,7 +20,7 @@ class GenerateReportService
      */
     public function generate(string $from, string $to, ?int $farmId = null, ?string $saleStatus = 'تم البيع'): array
     {
-        $userId = Auth::id();
+        $userId = Auth::guard('user')->id();
 
         // ====== Queries أساسيات ======
         // الدخل

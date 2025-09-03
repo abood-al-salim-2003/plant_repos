@@ -16,7 +16,7 @@ class AddCompliantController extends Controller
             'description' => 'required|string',
         ]);
 
-        $data['user_id'] = Auth::id();
+        $data['user_id'] = Auth::guard('user')->id();
 
         $complaint = Complaint::create($data);
 

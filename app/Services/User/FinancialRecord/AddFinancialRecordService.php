@@ -19,7 +19,7 @@ class AddFinancialRecordService
     public function createFinancialRecord(FinancialRecordRequest $request): JsonResponse
     {
         $data = $request->validated();
-        $data['user_id'] = Auth::id(); // ربط السجل بالمستخدم الحالي
+        $data['user_id'] = Auth::guard('user')->id(); // ربط السجل بالمستخدم الحالي
 
         $financialRecord = FinancialRecord::create($data);
 

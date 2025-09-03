@@ -16,7 +16,7 @@ class InventoryAddService
     {
         // إنشاء المخزون
         $inventory = Inventory::create([
-            'user_id'         => Auth::id(),
+            'user_id'         => Auth::guard('user')->id(),
             'name'            => $request->name,
             'type'            => $request->type,
             'quantity'        => $request->quantity,

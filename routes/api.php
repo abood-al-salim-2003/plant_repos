@@ -31,6 +31,9 @@ Route::prefix('user/auth')->controller(AuthController::class)->group(function ()
     Route::post('/register', 'register');
     Route::post('/login', 'login');
     Route::post('/logout', 'logout')->middleware('auth:user');
+    Route::middleware('jwt.auth')->group(function () {
+        Route::get('/me', 'me'); // ← يرجّع المستخدم الحالي
+    });
 
 });
 

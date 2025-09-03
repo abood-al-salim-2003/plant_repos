@@ -27,7 +27,6 @@ class OtpResetPassword extends Notification
             ->line('رمزك لإعادة تعيين كلمة المرور:')
             ->line('**' . $this->code . '**')
             ->line('صلاحية الرمز: 10 دقائق.')
-            ->action('إعادة تعيين كلمة المرور', $url)   // 👈 زر يفتح Blade
             ->line('إذا لم تطلب إعادة التعيين، تجاهل الرسالة.');
     }
 }

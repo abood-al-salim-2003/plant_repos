@@ -14,7 +14,7 @@ class CropSaleEditService
     {
         // نجيب السجل ونتأكد أنه ملك للمستخدم
         $sale = CropSale::where('id', $id)
-            ->where('user_id', Auth::id())
+            ->where('user_id',Auth::guard('user')->id())
             ->first();
 
         if (!$sale) {
@@ -28,7 +28,7 @@ class CropSaleEditService
         // لو تم تمرير farm_id، تأكد أنها ملك لنفس المستخدم
         if (isset($data['farm_id'])) {
             $farm = Farm::where('id', $data['farm_id'])
-                ->where('user_id', Auth::id())
+                ->where('user_id', Auth::guard('user')->id())
                 ->first();
 
             if (!$farm) {
@@ -50,6 +50,8 @@ class CropSaleEditService
         }
 
         $sale->save();
+        $sale->load('farm');
+
 
         return response()->json([
             'message' => 'تم تحديث عملية البيع بنجاح',

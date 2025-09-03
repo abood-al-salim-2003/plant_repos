@@ -3,6 +3,9 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Contracts\Validation\Validator;
 
 class FarmRequest extends FormRequest
 {
@@ -11,8 +14,10 @@ class FarmRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return Auth::guard('user')->check();
     }
+
+
 
     /**
      * Get the validation rules that apply to the request.
@@ -22,14 +27,25 @@ class FarmRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'            => 'required|string|max:255',
-            'location'        => 'required|string|max:255',
-            'crop_type'       => 'required|string|max:255',
-            'soil_type'       => 'nullable|string|max:255',
-            'area'            => 'nullable|numeric|min:0',
-            'notes'           => 'nullable|string',
-            'irrigation_type' => 'nullable|string|max:255',
-            'status'          => 'in:,نشطة,غير نشطة', // يمكنك إضافة حالات أخرى إن وُجدت
+            'name'            => ['required', 'string', 'max:255'],
+            'location'        => ['nullable', 'string', 'max:255'],
+            'area'            => ['nullable', 'numeric', 'min:0'],
+            'crop_type'       => ['nullable', 'string', 'max:255'],
+            'irrigation_type' => ['nullable', 'string', 'max:255'],
+            'soil_type'       => ['nullable', 'string', 'max:255'],
+            'status'          => ['required', 'in:نشطة,متوقفة'],
+            'notes'           => ['nullable', 'string'],
         ];
+    }
+
+    protected function failedValidation(Validator $validator)
+    {
+        throw new HttpResponseException(
+            response()->json([
+                'ok' => false,
+                'message' => 'Validation error',
+                'errors' => $validator->errors(),
+            ], 422)
+        );
     }
 }

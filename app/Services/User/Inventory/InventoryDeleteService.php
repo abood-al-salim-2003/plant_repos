@@ -13,7 +13,7 @@ class InventoryDeleteService
     public function delete($id)
     {
         $inventory = Inventory::where('id', $id)
-            ->where('user_id', Auth::id())
+            ->where('user_id', Auth::guard('user')->id())
             ->first();
 
         if (!$inventory) {

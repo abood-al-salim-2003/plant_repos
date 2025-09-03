@@ -11,7 +11,7 @@ class TaskDeleteService
     public function delete($id)
     {
         $task = Task::where('id', $id)
-                    ->where('user_id', Auth::id())
+                    ->where('user_id', Auth::guard('user')->id())
                     ->first();
 
         if (!$task) {

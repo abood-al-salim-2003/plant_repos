@@ -14,7 +14,7 @@ class InventoryListService
     public function listUserInventory()
     {
         // جلب المخزون للمستخدم الحالي
-        $inventories = Inventory::where('user_id', Auth::id())->get();
+        $inventories = Inventory::where('user_id', Auth::guard('user')->id())->get();
 
         return response()->json([
             'message' => 'قائمة المخزون',

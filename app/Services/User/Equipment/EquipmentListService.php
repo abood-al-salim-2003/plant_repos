@@ -10,7 +10,7 @@ class EquipmentListService
 {
     public function list()
     {
-        $equipments = Equipment::where('user_id', Auth::id())->get();
+        $equipments = Equipment::where('user_id', Auth::guard('user')->id())->get();
         return EquipmentResource::collection($equipments);
     }
 }

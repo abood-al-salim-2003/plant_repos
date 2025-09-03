@@ -16,7 +16,7 @@ class ListFinancialRecordService
      */
     public function listFinancialRecords(): JsonResponse
     {
-        $records = FinancialRecord::where('user_id', Auth::id())
+        $records = FinancialRecord::where('user_id', Auth::guard('user')->id())
             ->orderBy('date', 'desc')  // الأحدث أولًا
             ->orderBy('created_at', 'desc')
             ->get();

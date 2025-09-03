@@ -10,11 +10,15 @@ class TaskListService
 {
     public function listUserTasks()
     {
-        $tasks = Task::where('user_id', Auth::id())->latest()->get();
+        $tasks = Task::with('farm')
+            ->where('user_id', Auth::guard('user')->id())
+            ->orderBy('date', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->get();
 
         return response()->json([
             'message' => 'قائمة المهام الخاصة بك',
-            'data' => TaskResource::collection($tasks)
+            'data'    => TaskResource::collection($tasks),
         ]);
     }
 }

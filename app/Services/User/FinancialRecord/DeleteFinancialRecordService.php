@@ -16,7 +16,7 @@ class DeleteFinancialRecordService
      */
     public function delete($id): JsonResponse
     {
-        $financialRecord = FinancialRecord::where('user_id', Auth::id())->find($id);
+        $financialRecord = FinancialRecord::where('user_id',Auth::guard('user')->id())->find($id);
 
         if (!$financialRecord) {
             return response()->json([

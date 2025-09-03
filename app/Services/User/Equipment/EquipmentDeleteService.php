@@ -9,7 +9,7 @@ class EquipmentDeleteService
 {
     public function delete($id)
     {
-        $equipment = Equipment::where('user_id', Auth::id())->find($id);
+        $equipment = Equipment::where('user_id', Auth::guard('user')->id())->find($id);
             if (!$equipment){
             return response()->json([
             'message' => ' لا تملك الصلاحيات للقيام بالحذف على هذه الأداة',

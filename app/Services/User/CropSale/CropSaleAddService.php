@@ -21,7 +21,7 @@ class CropSaleAddService
 
         // تأكيد ملكية المزرعة للمستخدم الحالي
         $farm = Farm::where('id', $data['farm_id'])
-                    ->where('user_id', Auth::id())
+                    ->where('user_id', Auth::guard('user')->id())
                     ->first();
 
         if (!$farm) {
@@ -36,11 +36,13 @@ class CropSaleAddService
         }
 
         // ربط العملية بالمستخدم الحالي
-        $data['user_id'] = Auth::id();
+        $data['user_id'] = Auth::guard('user')->id();
 
         try {
             return DB::transaction(function () use ($data) {
                 $sale = CropSale::create($data);
+                $sale->load('farm'); // << مهم
+
 
                 return response()->json([
                     'message' => 'تم إضافة عملية البيع بنجاح',

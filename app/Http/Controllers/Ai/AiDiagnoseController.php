@@ -12,7 +12,7 @@ class AiDiagnoseController extends Controller
 {
     public function diagnose_cnn(Request $request)
     {
-        $user = $request->user(); // تأكد أن الراوت محمي auth:sanctum مثلاً
+        $user = $request->user("user"); // تأكد أن الراوت محمي auth:sanctum مثلاً
         if (!$user) {
             return response()->json(['ok'=>false,'error'=>'UNAUTHENTICATED'], 401);
         }
@@ -163,8 +163,7 @@ class AiDiagnoseController extends Controller
 
     public function confirmSymptoms(Request $request)
     {
-        $user = $request->user();
-        if (!$user) {
+        $user = $request->user('user');        if (!$user) {
             return response()->json(['ok'=>false,'error'=>'UNAUTHENTICATED'], 401);
         }
 

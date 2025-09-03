@@ -12,9 +12,10 @@ class TaskAddService
     public function createTask(TaskRequest $request)
     {
         $data = $request->validated();
-        $data['user_id'] = Auth::id();
+        $data['user_id'] = Auth::guard('user')->id();
 
         $task = Task::create($data);
+        $task->load('farm'); 
 
         return response()->json([
             'message' => 'تم إنشاء المهمة بنجاح',

@@ -36,20 +36,16 @@ return [
     */
 
     'guards' => [
-        'admin' => [
-            'driver' => 'jwt',
-            'provider' => 'admins',
-            'hash' => false,
-        ],
+        'admin' => ['driver' => 'session','provider' => 'admins'],
+
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
         ],
 
         'user' => [
-            'driver' => 'jwt',
+            'driver' => 'session',
             'provider' => 'users',
-            'hash' => false,
         ],
 
     ],
@@ -77,10 +73,8 @@ return [
             'model' => env('AUTH_MODEL', App\Models\User::class),
         ],
 
-        'admins' => [
-        'driver' => 'eloquent',
-        'model' => App\Models\Admin::class,
-    ],
+        'admins' => ['driver' => 'eloquent','model' => App\Models\Admin::class],
+
     ],
 
     /*
