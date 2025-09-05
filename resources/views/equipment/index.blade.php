@@ -6,339 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>معداتّي — إدارة المعدّات</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <style>
-        :root {
-            --bg: #f3faf7;
-            --card: #ffffff;
-            --text: #0e1a14;
-            --muted: #6d7a74;
-            --accent: #2fb46e;
-            --accent-2: #0f8a54;
-            --stroke: #e6efe9;
-            --shadow: 0 10px 30px rgba(16, 24, 20, .10), 0 2px 10px rgba(16, 24, 20, .05);
-            --radius: 16px;
-            --transition: .25s ease;
-        }
+    <link rel="preload" as="image" href="{{ asset('storage/background/equipment/ima1.webp') }}" fetchpriority="high">
+    <link rel="preload" as="image" href="{{ asset('storage/background/equipment/ima2.webp') }}">
+    <link rel="stylesheet" href="{{ asset('css/equipment.css') }}">
 
-        * {
-            box-sizing: border-box;
-            font-family: "Segoe UI", Tahoma, Arial, system-ui
-        }
-
-        body {
-            margin: 0;
-            background: var(--bg);
-            color: var(--text)
-        }
-
-        /* خلفية الصور (نفس جودة المزارع) */
-        .bg-slideshow {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            overflow: hidden;
-            pointer-events: none
-        }
-
-        .bg-slideshow img {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0;
-            transform: scale(1);
-            transition: opacity 1.1s ease, transform 12s ease
-        }
-
-        .bg-slideshow img.active {
-            opacity: 1;
-            transform: scale(1.04)
-        }
-
-        .bg-slideshow::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: rgba(255, 255, 255, .35);
-            backdrop-filter: saturate(115%) blur(1px)
-        }
-
-        .wrap {
-            position: relative;
-            z-index: 5;
-            max-width: 1200px;
-            margin: 28px auto;
-            padding: 0 14px
-        }
-
-        header {
-            background: #ffffffcc;
-            backdrop-filter: blur(8px);
-            border: 1px solid var(--stroke);
-            border-radius: calc(var(--radius) + 4px);
-            padding: 18px 22px;
-            box-shadow: var(--shadow);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-        }
-
-        h1 {
-            margin: 0;
-            font-size: 22px;
-            background: linear-gradient(135deg, var(--accent-2), var(--accent));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text
-        }
-
-        .btn {
-            all: unset;
-            cursor: pointer;
-            padding: 12px 16px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, var(--accent), #43d184);
-            color: #fff;
-            font-weight: 800;
-            box-shadow: var(--shadow);
-            transition: transform var(--transition), box-shadow var(--transition);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .btn:hover {
-            transform: translateY(-2px)
-        }
-
-        .btn:disabled {
-            opacity: .55;
-            cursor: not-allowed
-        }
-
-        .btn-ghost {
-            background: #f5fff9;
-            color: var(--accent-2);
-            border: 1px solid var(--stroke)
-        }
-
-        .toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin: 16px 0
-        }
-
-        .search {
-            display: flex;
-            gap: 8px;
-            align-items: center
-        }
-
-        .input {
-            background: #fff;
-            border: 1px solid var(--stroke);
-            border-radius: 999px;
-            padding: 10px 14px;
-            min-width: 230px;
-        }
-
-        .grid {
-            display: grid;
-            gap: 16px
-        }
-
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 16px
-        }
-
-        .card {
-            background: var(--card);
-            border: 1px solid var(--stroke);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            transition: transform var(--transition), box-shadow var(--transition);
-            cursor: pointer;
-        }
-
-        .card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 36px rgba(0, 0, 0, .12)
-        }
-
-        .title {
-            font-weight: 900;
-            font-size: 16px
-        }
-
-        .meta {
-            color: var(--muted);
-            font-size: 13px
-        }
-
-        .row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap
-        }
-
-        .actions {
-            display: flex;
-            gap: 8px;
-            margin-top: auto
-        }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 10px;
-            border-radius: 999px;
-            background: #f1fbf6;
-            border: 1px solid var(--stroke);
-            font-size: 12px
-        }
-
-        .status {
-            margin-top: 12px;
-            font-size: 14px
-        }
-
-        .ok {
-            color: #0d7d4b;
-            background: #e8f7ef;
-            padding: 8px 12px;
-            border-radius: 10px
-        }
-
-        .err {
-            color: #b00020;
-            background: #ffebee;
-            padding: 8px 12px;
-            border-radius: 10px
-        }
-
-        /* مودال */
-        .modal {
-            position: fixed;
-            inset: 0;
-            z-index: 20;
-            display: none;
-            align-items: center;
-            justify-content: center
-        }
-
-        .modal.on {
-            display: flex
-        }
-
-        .overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(0, 0, 0, .25);
-            backdrop-filter: blur(2px)
-        }
-
-        .sheet {
-            position: relative;
-            z-index: 1;
-            width: min(92vw, 720px);
-            background: #ffffff;
-            border: 1px solid var(--stroke);
-            border-radius: 22px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
-            padding: 18px
-        }
-
-        .sheet h3 {
-            margin: 0 0 8px 0
-        }
-
-        .sheet .close {
-            position: absolute;
-            top: 10px;
-            left: 10px
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px
-        }
-
-        .field {
-            display: flex;
-            flex-direction: column;
-            gap: 6px
-        }
-
-        .field input,
-        .field select,
-        .field textarea {
-            padding: 10px 12px;
-            border: 1px solid var(--stroke);
-            border-radius: 12px;
-            background: #fff;
-        }
-
-        .sheet .footer {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 12px
-        }
-
-        /* تفاصيل */
-        .detail-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px
-        }
-
-        .detail {
-            background: #fcfffd;
-            border: 1px dashed var(--stroke);
-            border-radius: 12px;
-            padding: 10px
-        }
-
-        .detail b {
-            font-size: 13px
-        }
-
-        .detail div {
-            color: var(--muted);
-            font-size: 13px
-        }
-
-        /* تقليل الحركة */
-        @media (prefers-reduced-motion: reduce) {
-            .bg-slideshow img {
-                transition: none;
-                transform: none
-            }
-
-            .btn,
-            .card {
-                transition: none
-            }
-        }
-    </style>
 </head>
 
 <body>
 
-    <!-- خلفية الصور -->
     <div class="bg-slideshow" aria-hidden="true">
         <img id="bgA" alt="" decoding="async" loading="eager">
         <img id="bgB" alt="" decoding="async" loading="lazy">
@@ -346,6 +21,16 @@
 
     <div class="wrap">
         <header>
+            <a class="btn btn-ghost btn-nav" href="{{ route('home') ?? '/' }}" aria-label="العودة للواجهة الرئيسية" title="الواجهة الرئيسية">
+            <span class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 11l9-8 9 8"></path>
+                    <path d="M9 22V12h6v10"></path>
+                </svg>
+            </span>
+            <span class="label">الرئيسية</span>
+        </a>
             <h1>معداتّي</h1>
             <div class="row">
                 <button class="btn" id="btnOpenCreate">➕ إضافة معدّة جديدة</button>
@@ -354,7 +39,6 @@
 
         <div class="toolbar">
             <div class="search">
-                <!-- بدون بحث عام q حتى لا نرسل مفتاح غير مدعوم في الباك إند -->
                 <input class="input" id="qGlobal" type="search" placeholder="بحث عام (اسم، رقم تسلسلي، نوع، موقع)…">
                 <button class="btn btn-ghost" id="btnSearch" type="button">بحث</button>
                 <button class="btn btn-ghost" id="btnToggleFilters" type="button">فلترة متقدمة</button>
@@ -363,7 +47,6 @@
             <span class="badge" id="countBadge">—</span>
         </div>
 
-        <!-- لوحة الفلترة المتقدمة (ترسل مفاتيح أعمدة فقط) -->
         <section class="card" id="filtersPanel" style="display:none; margin-top:-8px">
             <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap:12px">
                 <div class="field">
@@ -439,7 +122,6 @@
         </div>
     </div>
 
-    <!-- مودال التفاصيل -->
     <div class="modal" id="modalDetails" role="dialog" aria-modal="true">
         <div class="overlay"></div>
         <div class="sheet">
@@ -452,7 +134,6 @@
         </div>
     </div>
 
-    <!-- مودال إنشاء/تعديل -->
     <div class="modal" id="modalForm" role="dialog" aria-modal="true">
         <div class="overlay"></div>
         <div class="sheet">
@@ -539,7 +220,6 @@
         (function() {
             const token = document.querySelector('meta[name="csrf-token"]').content;
 
-            /** ========== Helper: Safe JSON Fetch (يحمي من HTML/Redirect) ========== */
             async function fetchJSON(url, init = {}) {
                 const baseHeaders = {
                     'Accept': 'application/json',
@@ -579,13 +259,12 @@
                 return data;
             }
 
-            /* ========== الخلفية (سلايد شو) ========== */
             (function() {
                 const bgImages = [
-                    "{{ asset('storage/background/ima1.jpg') }}",
-                    "{{ asset('storage/background/ima2.jpg') }}",
-                    "{{ asset('storage/background/ima3.jpg') }}",
-                    "{{ asset('storage/background/ima4.jpg') }}"
+                    "{{ asset('storage/background/equipment/ima1.jpg') }}",
+                    "{{ asset('storage/background/equipment/ima2.jpg') }}",
+                    "{{ asset('storage/background/equipment/ima3.jpg') }}",
+                    "{{ asset('storage/background/equipment/ima4.jpg') }}"
                 ];
                 const A = document.getElementById('bgA'),
                     B = document.getElementById('bgB');
@@ -612,7 +291,6 @@
                 }, 8000);
             })();
 
-            /* ========== عناصر الواجهة ========== */
             const cards = document.getElementById('cards');
             const statusEl = document.getElementById('status');
             const countBadge = document.getElementById('countBadge');
@@ -627,16 +305,14 @@
             const btnOpenCreate = document.getElementById('btnOpenCreate');
             const btnSave = document.getElementById('btnSave');
 
-            // عناصر البحث العادي + الفلاتر
-            const qGlobal = document.getElementById('qGlobal'); // حقل البحث العام (جديد)
-            const btnSearch = document.getElementById('btnSearch'); // زر البحث (جديد)
+            const qGlobal = document.getElementById('qGlobal');
+            const btnSearch = document.getElementById('btnSearch');
             const filtersPanel = document.getElementById('filtersPanel');
             const btnToggleFilters = document.getElementById('btnToggleFilters');
             const btnFiltersApply = document.getElementById('btnFiltersApply');
             const btnFiltersReset = document.getElementById('btnFiltersReset');
             const btnReset = document.getElementById('btnReset');
 
-            /* حقول المودال */
             const f = {
                 id: document.getElementById('eqId'),
                 name: document.getElementById('name'),
@@ -651,7 +327,6 @@
                 notes: document.getElementById('notes'),
             };
 
-            /* حقول الفلاتر (فقط مفاتيح أعمدة معتمدة) */
             const flt = {
                 name: document.getElementById('f_name'),
                 serial_number: document.getElementById('f_serial'),
@@ -684,15 +359,13 @@
                 ov.addEventListener('click', (e) => closeModal(e.target.closest('.modal')));
             });
 
-            /* ========== مصدر البيانات الحالي ليدعم البحث المحلي ========== */
-            let lastItems = []; // نخزّن آخر قائمة تم تحميلها/تطبيق فلترة عليها (لنستخدمها في البحث السريع)
+            let lastItems = [];
 
-            /* ========== تحميل المعدات ========== */
             async function loadEquipments() {
                 setStatus('جاري تحميل المعدّات…');
                 try {
                     const data = await fetchJSON(`/user/equipment/show-all-equipments`);
-                    const items = data.data ?? data; // احتياطًا
+                    const items = data.data ?? data;
                     lastItems = Array.isArray(items) ? items : [];
                     renderEquipments(lastItems);
                     setStatus('', true);
@@ -710,24 +383,24 @@
                     c.className = 'card';
                     c.dataset.id = item.id;
                     c.innerHTML = `
-        <div class="title">🔧 ${item.name ?? '—'}</div>
-        <div class="meta">📍 ${item.location ?? '—'}</div>
-        <div class="row">
-          <span class="badge">#️⃣ ${item.serial_number ?? '—'}</span>
-          <span class="badge">🧩 ${item.type ?? '—'}</span>
-          <span class="badge">⚙️ ${item.status ?? '—'}</span>
-          <span class="badge">⏱️ ${item.usage_hours ?? '—'} س</span>
-        </div>
-        <div class="row">
-          <span class="badge">🛒 شراء: ${item.purchase_date ?? '—'}</span>
-          <span class="badge">🛠️ آخر صيانة: ${item.last_maintenance ?? '—'}</span>
-          <span class="badge">📅 القادمة: ${item.next_maintenance ?? '—'}</span>
-        </div>
-        <div class="actions">
-          <button class="btn btn-ghost btn-edit" data-id="${item.id}">✏️ تعديل</button>
-          <button class="btn btn-ghost btn-del" data-id="${item.id}">🗑️ حذف</button>
-        </div>
-      `;
+                <div class="title">🔧 ${item.name ?? '—'}</div>
+                <div class="meta">📍 ${item.location ?? '—'}</div>
+                <div class="row">
+                  <span class="badge">#️⃣ ${item.serial_number ?? '—'}</span>
+                  <span class="badge">🧩 ${item.type ?? '—'}</span>
+                  <span class="badge">⚙️ ${item.status ?? '—'}</span>
+                  <span class="badge">⏱️ ${item.usage_hours ?? '—'} س</span>
+                </div>
+                <div class="row">
+                  <span class="badge">🛒 شراء: ${item.purchase_date ?? '—'}</span>
+                  <span class="badge">🛠️ آخر صيانة: ${item.last_maintenance ?? '—'}</span>
+                  <span class="badge">📅 القادمة: ${item.next_maintenance ?? '—'}</span>
+                </div>
+                <div class="actions">
+                  <button class="btn btn-ghost btn-edit" data-id="${item.id}">✏️ تعديل</button>
+                  <button class="btn btn-ghost btn-del" data-id="${item.id}">🗑️ حذف</button>
+                </div>
+            `;
                     c.addEventListener('click', (e) => {
                         if (e.target.closest('.btn-edit') || e.target.closest('.btn-del')) return;
                         openDetails(item);
@@ -738,7 +411,6 @@
                 });
             }
 
-            /* ========== تفاصيل ========== */
             function openDetails(item) {
                 detailsBody.innerHTML = '';
                 const fields = [
@@ -752,8 +424,6 @@
                     ['آخر صيانة', item.last_maintenance],
                     ['الصيانة القادمة', item.next_maintenance],
                     ['ملاحظات', item.notes],
-                    ['أضيفت في', item.created_at],
-                    ['آخر تعديل', item.updated_at],
                 ];
                 fields.forEach(([k, v]) => {
                     const d = document.createElement('div');
@@ -764,7 +434,6 @@
                 openModal(modalDetails);
             }
 
-            /* ========== إنشاء/تعديل ========== */
             btnOpenCreate.addEventListener('click', () => openCreate());
 
             function openCreate() {
@@ -814,16 +483,14 @@
 
                 try {
                     btnSave.disabled = true;
-
                     let url, method;
                     if (id) {
                         url = `/user/equipment/update-equipments/${id}`;
-                        method = 'PUT'; // مهم: التحديث PUT
+                        method = 'PUT';
                     } else {
                         url = `/user/equipment/add-equipments`;
                         method = 'POST';
                     }
-
                     await fetchJSON(url, {
                         method,
                         headers: {
@@ -832,11 +499,9 @@
                         },
                         body: JSON.stringify(payload)
                     });
-
                     setStatus(id ? 'تم تحديث المعدّة بنجاح' : 'تم إضافة المعدّة بنجاح', true, formStatus);
                     await loadEquipments();
                     setTimeout(() => closeModal(modalForm), 400);
-
                 } catch (err) {
                     console.error(err);
                     const errs = err?.data?.errors ? Object.values(err.data.errors).flat().join(' | ') : '';
@@ -846,7 +511,6 @@
                 }
             });
 
-            /* ========== حذف ========== */
             async function doDelete(id, name) {
                 const ok = confirm(`هل أنت متأكد من حذف المعدّة "${name || '#'+id}"؟`);
                 if (!ok) return;
@@ -866,7 +530,6 @@
                 }
             }
 
-            /* ========== الفلترة (الخادم) ========== */
             btnToggleFilters?.addEventListener('click', () => {
                 const st = (filtersPanel.style.display || 'none');
                 filtersPanel.style.display = (st === 'none') ? 'block' : 'none';
@@ -874,7 +537,6 @@
 
             function buildFilterParams() {
                 const params = new URLSearchParams();
-                // نرسل فقط مفاتيح أعمدة موجودة في الجدول لأن الخدمة الخلفية تطبق where like مباشرة:
                 if (flt.name.value.trim()) params.set('name', flt.name.value.trim());
                 if (flt.serial_number.value.trim()) params.set('serial_number', flt.serial_number.value.trim());
                 if (flt.type.value.trim()) params.set('type', flt.type.value.trim());
@@ -909,25 +571,15 @@
                     el.value = '';
                 });
             });
-            btnReset?.addEventListener('click', () => {
-                // إعادة ضبط كاملة: امسح البحث العادي + الفلاتر
-                if (qGlobal) qGlobal.value = '';
-                btnFiltersReset?.click();
-                filtersPanel.style.display = 'none';
-                loadEquipments();
-            });
 
-            /* ========== البحث العادي (محلي على lastItems) ========== */
             function doGlobalFilter() {
-                if (!qGlobal) return; // لو لم يُضف الحقل في الـHTML
+                if (!qGlobal) return;
                 const q = qGlobal.value.trim().toLowerCase();
                 if (!q) {
-                    // عند مسح الحقل نعرض القائمة الأصلية
                     renderEquipments(lastItems);
                     setStatus('', true);
                     return;
                 }
-                // مطابقة على عدة أعمدة (OR):
                 const filtered = lastItems.filter(it => {
                     const hay = [
                         it.name, it.serial_number, it.type, it.location,
@@ -939,20 +591,24 @@
                 renderEquipments(filtered);
                 setStatus(`تم العثور على ${filtered.length} من ${lastItems.length}`, true);
             }
-
             btnSearch?.addEventListener('click', doGlobalFilter);
             qGlobal?.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') doGlobalFilter();
             });
             qGlobal?.addEventListener('input', () => {
-                // بحث حيّ أثناء الكتابة (اختياري؛ احذفه إذا لا تريده)
                 doGlobalFilter();
             });
 
-            /* ========== تشغيل أولي ========== */
+            btnReset?.addEventListener('click', () => {
+                if (qGlobal) qGlobal.value = '';
+                btnFiltersReset?.click();
+                filtersPanel.style.display = 'none';
+                loadEquipments();
+            });
             loadEquipments();
         })();
     </script>
+
 
 </body>
 

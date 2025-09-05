@@ -6,509 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>تشخيص الأمراض بالصور — CNN + KBS</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
+        <link rel="preload" as="image" href="{{ asset('storage/background/ai/ima1.webp') }}" fetchpriority="high">
+    <link rel="preload" as="image" href="{{ asset('storage/background/ai/ima2.webp') }}">
+    <link rel="stylesheet" href="{{ asset('css/ai.css') }}">
 
-    <style>
-        /* أنماط CSS الحالية */
-        :root {
-            --bg: #f6faf8;
-            --card: #ffffff;
-            --text: #112019;
-            --muted: #5f6b66;
-            --accent: #2fb46e;
-            --accent-2: #1e8f57;
-            --accent-light: #e8f7ef;
-            --stroke: #e6efe9;
-            --shadow: 0 8px 28px rgba(16, 24, 20, .09), 0 2px 10px rgba(16, 24, 20, .05);
-            --radius: 16px;
-            --transition: all 0.3s ease;
-        }
 
 
-        * {
-            box-sizing: border-box;
-            font-family: "Segoe UI", Tahoma, Arial, system-ui;
-        }
-
-        body {
-            margin: 0;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.6;
-        }
-
-        .wrap {
-            max-width: 1000px;
-            margin: 24px auto;
-            padding: 12px;
-        }
-
-        /* التعديل على الهيدر */
-        header {
-            background: linear-gradient(180deg, #ffffffee, #ffffffcc);
-            backdrop-filter: blur(6px);
-            border: 1px solid var(--stroke);
-            border-radius: var(--radius);
-            padding: 16px 20px;
-            box-shadow: var(--shadow);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            /* تغيير من space-between إلى center */
-            gap: 12px;
-            margin-bottom: 24px;
-        }
-
-        h1 {
-            margin: 0;
-            font-size: 24px;
-            background: linear-gradient(135deg, var(--accent-2), var(--accent));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            text-align: center;
-            /* إضافة محاذاة للنص في المنتصف */
-        }
-
-        /* باقي الأنماط تبقى كما هي */
-        .btn {
-            all: unset;
-            cursor: pointer;
-            padding: 12px 24px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, var(--accent), var(--accent-2));
-            color: #fff;
-            font-weight: 700;
-            box-shadow: var(--shadow);
-            transition: var(--transition);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-
-        .btn:disabled {
-            opacity: .5;
-            filter: grayscale(.2);
-            cursor: not-allowed;
-        }
-
-        .btn:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 32px rgba(16, 24, 20, .15);
-        }
-
-        .btn-secondary {
-            background: var(--accent-light);
-            color: var(--accent-2);
-        }
-
-        .grid {
-            display: grid;
-            gap: 24px;
-        }
-
-        .card {
-            background: var(--card);
-            border: 1px solid var(--stroke);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            padding: 24px;
-            transition: var(--transition);
-        }
-
-        .card:hover {
-            box-shadow: 0 12px 36px rgba(16, 24, 20, .12);
-        }
-
-        .row {
-            display: flex;
-            gap: 16px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .flex-between {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .field {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            min-width: 160px;
-            flex: 1;
-        }
-
-        label {
-            font-size: 14px;
-            color: var(--muted);
-            font-weight: 500;
-        }
-
-        input[type="number"],
-        input[type="text"],
-        .fake {
-            padding: 12px 16px;
-            border: 1px solid var(--stroke);
-            border-radius: 12px;
-            background: #fff;
-            min-width: 120px;
-            transition: var(--transition);
-        }
-
-        input:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(47, 180, 110, 0.1);
-        }
-
-        /* تصميم رفع الصورة */
-        .upload-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 16px;
-            padding: 40px 20px;
-            border: 2px dashed var(--stroke);
-            border-radius: var(--radius);
-            background: var(--accent-light);
-            text-align: center;
-            transition: var(--transition);
-            cursor: pointer;
-            margin-bottom: 20px;
-        }
-
-        .upload-container:hover {
-            border-color: var(--accent);
-            background: #e2f4e9;
-        }
-
-        .upload-icon {
-            font-size: 48px;
-            color: var(--accent);
-        }
-
-        .upload-text {
-            color: var(--muted);
-        }
-
-        .upload-text b {
-            color: var(--accent-2);
-        }
-
-        input[type="file"] {
-            display: none;
-        }
-
-        .img-prev {
-            max-height: 200px;
-            border: 1px solid var(--stroke);
-            border-radius: 12px;
-            box-shadow: var(--shadow);
-        }
-
-        /* تصميم التوقعات */
-        .pred-list {
-            display: grid;
-            gap: 12px;
-        }
-
-        .pred {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border: 1px solid var(--stroke);
-            border-radius: 12px;
-            padding: 16px;
-            background: #fcfffd;
-            transition: var(--transition);
-        }
-
-        .pred:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow);
-        }
-
-        .pred b {
-            font-size: 16px;
-        }
-
-        .muted {
-            color: var(--muted);
-            font-size: 14px;
-        }
-
-        .pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 16px;
-            border-radius: 999px;
-            background: #f2fbf6;
-            border: 1px solid var(--stroke);
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        .instructions {
-            list-style: decimal;
-            padding-inline-start: 24px;
-            margin: 16px 0 0 0;
-        }
-
-        .instructions li {
-            margin-bottom: 8px;
-            padding-right: 8px;
-        }
-
-        .sym-row {
-            display: grid;
-            grid-template-columns: auto 120px 180px;
-            gap: 12px;
-            align-items: center;
-            border: 1px solid var(--stroke);
-            border-radius: 12px;
-            padding: 12px;
-            background: #fff;
-            transition: var(--transition);
-        }
-
-        .sym-row:hover {
-            box-shadow: var(--shadow);
-        }
-
-        .sym-name {
-            font-size: 15px;
-            font-weight: 500;
-        }
-
-        .switch {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .range {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .range input[type="range"] {
-            width: 120px;
-        }
-
-        .status {
-            margin-top: 16px;
-            font-size: 14px;
-            padding: 8px 12px;
-            border-radius: 8px;
-            background: #f8f9fa;
-        }
-
-        .hr {
-            height: 1px;
-            background: var(--stroke);
-            margin: 20px 0;
-        }
-
-        /* تصميم النتائج النهائية */
-        .result-card {
-            background: linear-gradient(135deg, #f2fbf6, #e8f7ef);
-            border: 1px solid var(--accent);
-            padding: 24px;
-            border-radius: var(--radius);
-            margin-bottom: 20px;
-        }
-
-        .result-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-
-        .result-icon {
-            font-size: 32px;
-            color: var(--accent-2);
-        }
-
-        .result-title {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--accent-2);
-            margin: 0;
-        }
-
-        .result-content {
-            display: grid;
-            gap: 16px;
-        }
-
-        .result-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 16px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: var(--shadow);
-        }
-
-        .result-score {
-            font-weight: 700;
-            color: var(--accent-2);
-            font-size: 18px;
-        }
-
-        .confidence-bar {
-            height: 8px;
-            background: #e6efe9;
-            border-radius: 4px;
-            margin-top: 8px;
-            overflow: hidden;
-        }
-
-        .confidence-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--accent), var(--accent-2));
-            border-radius: 4px;
-        }
-
-        .treatment-box {
-            background: white;
-            border-radius: 12px;
-            padding: 16px;
-            margin-top: 16px;
-            box-shadow: var(--shadow);
-        }
-
-        .treatment-title {
-            font-weight: 700;
-            color: var(--accent-2);
-            margin-bottom: 12px;
-        }
-
-        .treatment-list {
-            padding-inline-start: 24px;
-        }
-
-        .treatment-list li {
-            margin-bottom: 8px;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        .ok {
-            color: #0a7f49;
-            background: #e8f7ef;
-        }
-
-        .err {
-            color: #b00020;
-            background: #ffebee;
-        }
-
-        .loading {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid rgba(47, 180, 110, 0.3);
-            border-radius: 50%;
-            border-top-color: var(--accent);
-            animation: spin 1s ease-in-out infinite;
-        }
-
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        /* ===== خلفية سلايد شو تغطي الصفحة كلها ===== */
-        .bg-slideshow {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            overflow: hidden;
-            pointer-events: none;
-            /* لا تحجب النقرات عن المحتوى */
-        }
-
-        .bg-slideshow img {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0;
-            transform: scale(1);
-            /* تبدأ مخفية */
-            transition: opacity 1.2s ease, transform 12s ease;
-            will-change: opacity, transform;
-        }
-
-        .bg-slideshow img.active {
-            opacity: 1;
-            transform: scale(1.04);
-            /* Ken Burns خفيف */
-        }
-
-        /* طبقة تفتيح لطيفة فوق الصور */
-        .bg-slideshow::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: rgba(255, 255, 255, .35);
-            backdrop-filter: saturate(115%) blur(1px);
-        }
-
-        /* تأكد أن المحتوى فوق الخلفية */
-        .wrap {
-            position: relative;
-            z-index: 5;
-        }
-
-        header {
-            position: relative;
-            z-index: 6;
-        }
-
-        /* احترام تفضيل تقليل الحركة */
-        @media (prefers-reduced-motion: reduce) {
-            .bg-slideshow img {
-                transition: none;
-                transform: none;
-            }
-        }
-
-        .cause-box {
-            background: white;
-            border-radius: 12px;
-            padding: 16px;
-            margin-top: 16px;
-            box-shadow: var(--shadow);
-        }
-
-        .cause-title {
-            font-weight: 700;
-            color: var(--accent-2);
-            margin-bottom: 12px;
-        }
-
-        .cause-content {
-            line-height: 1.6;
-            color: var(--text);
-        }
-    </style>
 </head>
 
 <body>
@@ -519,7 +22,6 @@
         </header>
 
         <div class="grid">
-            <!-- بطاقة الرفع -->
             <section class="card" id="uploaderCard">
                 <h2 style="margin-top: 0;">تحميل صورة النبات للفحص</h2>
 
@@ -544,7 +46,6 @@
                 <div class="status" id="status"></div>
             </section>
 
-            <!-- بطاقة النتائج 1: توقّعات + تعليمات + أعراض -->
             <section class="card hidden" id="resultsCard">
                 <div class="flex-between">
                     <h2 style="margin:0">نتائج التحليل الأولي</h2>
@@ -588,7 +89,6 @@
                 </div>
             </section>
 
-            <!-- بطاقة المرحلة 2: التشخيص النهائي -->
             <section class="card hidden" id="finalCard">
                 <div class="flex-between">
                     <h2 style="margin:0">التشخيص النهائي</h2>
@@ -631,7 +131,6 @@
             </section>
         </div>
     </div>
-    <!-- خلفية صور متبدّلة بالتلاشي -->
     <div class="bg-slideshow" aria-hidden="true">
         <img id="bgA" alt="" decoding="async" loading="eager">
         <img id="bgB" alt="" decoding="async" loading="lazy">
@@ -747,8 +246,8 @@
                 try {
                     const fd = new FormData();
                     fd.append('image', file);
-                    fd.append('top_n', 3); // ثابتة - 3 توقعات كحد أقصى
-                    fd.append('max_diseases', 3); // ثابتة - 3 أمراض كحد أقصى
+                    fd.append('top_n', 3);
+                    fd.append('max_diseases', 3);
 
                     const resp = await fetch(`{{ route('ai.cnn.diagnose') }}`, {
                         method: 'POST',
@@ -779,7 +278,7 @@
             function renderStage1(data) {
                 resultsCard.classList.remove('hidden');
 
-                // التوقعات
+
                 predictionsBox.innerHTML = '';
                 (data.predictions || []).forEach(p => {
                     const div = document.createElement('div');
@@ -794,7 +293,6 @@
                     predictionsBox.appendChild(div);
                 });
 
-                // التعليمات
                 instructionsOl.innerHTML = '';
                 (data.instruction || []).forEach(line => {
                     const li = document.createElement('li');
@@ -802,10 +300,8 @@
                     instructionsOl.appendChild(li);
                 });
 
-                // IDs info
                 pidCount.textContent = `أمراض محتملة: ${ (data.disease_ids||[]).join(', ') || '-' }`;
 
-                // الأعراض
                 const nums = data.symptoms_numbered || [];
                 const hasSymptoms = Array.isArray(nums) && nums.length > 0;
 
@@ -841,7 +337,6 @@
                         symptomsList.appendChild(row);
                     });
 
-                    // ربط الأحداث
                     symptomsList.querySelectorAll('.sym-row').forEach(row => {
                         const chk = row.querySelector('.seen');
                         const rng = row.querySelector('.cf');
@@ -935,7 +430,6 @@
                 const top = Array.isArray(diag.top) ? diag.top : [];
                 const results = Array.isArray(diag.results) ? diag.results : [];
 
-                // عرض النتيجة الأساسية
                 if (top.length) {
                     const best = top[0];
                     const name = best.disease_ar || best.disease || 'غير معروف';
@@ -945,9 +439,7 @@
                     confidenceBar.style.width = `${score}%`;
                     finalConfidence.textContent = `${score}%`;
 
-                    // إضافة المسبب إذا كان موجوداً في البيانات
                     if (best.cause) {
-                        // إنشاء عنصر لعرض المسبب
                         const causeElement = document.createElement('div');
                         causeElement.className = 'cause-box';
                         causeElement.innerHTML = `
@@ -955,7 +447,6 @@
                 <div class="cause-content">${best.cause}</div>
             `;
 
-                        // إدراج المسبب قبل قسم العلاج
                         const treatmentBox = document.querySelector('.treatment-box');
                         if (treatmentBox && treatmentBox.parentNode) {
                             treatmentBox.parentNode.insertBefore(causeElement, treatmentBox);
@@ -971,7 +462,6 @@
         `;
                 }
 
-                // عرض النتائج الأخرى
                 otherResults.innerHTML = '';
                 if (results.length > 1) {
                     for (let i = 1; i < Math.min(results.length, 4); i++) {
@@ -986,17 +476,15 @@
                     }
                 }
 
-                // JSON كامل لغايات الفحص
                 finalJson.textContent = JSON.stringify(data, null, 2);
             }
         })();
         (function() {
-            // ضع روابط صورك هنا (استخدم / وليس \ في Laravel asset):
             const bgImages = [
-                "{{ asset('storage/background/ima1.jpg') }}",
-                "{{ asset('storage/background/ima2.jpg') }}",
-                "{{ asset('storage/background/ima3.jpg') }}",
-                "{{ asset('storage/background/ima4.jpg') }}"
+                "{{ asset('storage/background/diag/ima1.jpg') }}",
+                "{{ asset('storage/background/diag/ima2.jpg') }}",
+                "{{ asset('storage/background/diag/ima3.jpg') }}",
+                "{{ asset('storage/background/diagima4.jpg') }}"
             ];
 
             if (!bgImages.length) return;
@@ -1011,23 +499,19 @@
                 if (el && src) el.src = src;
             }
 
-            // ابدأ بأول صورتين
             setSrc(imgA, bgImages[0]);
             imgA.classList.add('active');
             setSrc(imgB, bgImages[1 % bgImages.length]);
 
-            // كل N ثوانٍ بدّل بين الصور
-            const INTERVAL_MS = 8000; // 8 ثوانٍ
+            const INTERVAL_MS = 8000;
             setInterval(() => {
                 i = (i + 1) % bgImages.length;
                 const next = bgImages[i];
 
-                // حدّث صورة الـ idle ثم فعّل التبديل
                 setSrc(idle, next);
                 requestAnimationFrame(() => {
                     active.classList.remove('active');
                     idle.classList.add('active');
-                    // تبادل المؤشرات
                     const tmp = active;
                     active = idle;
                     idle = tmp;

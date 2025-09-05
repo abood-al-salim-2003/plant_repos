@@ -122,7 +122,7 @@ Route::prefix('user/compliant')->controller(AddCompliantController::class)->grou
 
 
 Route::prefix('user/report')->controller(ReportController::class)->group(function () {
-    Route::get('/summary', 'summary')->middleware('auth:user');
+    Route::get('/summary', 'summary');
 
 });
 

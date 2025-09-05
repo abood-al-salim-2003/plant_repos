@@ -16,6 +16,9 @@ use App\Http\Controllers\Compliant\User\AddCompliantController;
 use App\Http\Controllers\Report\ReportController;
 
 
+
+// ADMIN  ___________________________________________________________________
+
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest:admin')->group(function () {
         Route::get('login', [AuthAdminController::class, 'showLoginForm'])->name('login');
@@ -42,19 +45,13 @@ Route::middleware('auth:admin')->prefix('admin')->name('admin.')->group(function
 
 
 
-
-
-
-
+// USER  ________________________________________________________________________________________
 
 Route::prefix('user/auth/password/otp')->group(function () {
-    Route::post('/send',   [PasswordOtpController::class, 'send'])->name('password.otp.send');     // يُستدعى من المودال
-    Route::post('/reset',  [PasswordOtpController::class, 'reset'])->name('password.otp.reset');   // يُستدعى من نموذج الإيميل
-    Route::post('/resend', [PasswordOtpController::class, 'resend'])->name('password.otp.resend'); // إن احتجته لاحقاً
+    Route::post('/send',   [PasswordOtpController::class, 'send'])->name('password.otp.send');
+    Route::post('/reset',  [PasswordOtpController::class, 'reset'])->name('password.otp.reset');
+    Route::post('/resend', [PasswordOtpController::class, 'resend'])->name('password.otp.resend');
 });
-
-
-
 
 
 Route::middleware('guest')->group(function () {
@@ -80,7 +77,7 @@ Route::middleware('guest:user')->group(function () {
 
 
 Route::middleware('auth:user')->group(function () {
-    Route::get('/home', fn () => view('home'))->name('home');
+    Route::get('/', fn () => view('home'))->name('home');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
 
@@ -134,7 +131,7 @@ Route::middleware('auth:user')
         Route::view('/ui', 'inventory.index')->name('user.inventory.ui');
         Route::post('/add-inventory', 'store');
         Route::put('/update-inventory/{id}', 'update');
-        Route::delete('/delete-inventory/{id}', 'destroy');
+        Route::delete('/delete-inventory/{id}', 'delete');
         Route::get('/show-all-inventories', 'index');
         Route::get('/filter-inventory', 'filter');
     });
@@ -181,7 +178,7 @@ Route::middleware('auth:user')
         Route::put('/update-task/{id}', 'update');
         Route::get('/filter-tasks', 'filter');
         Route::get('/show-all-tasks', 'index');
-        Route::delete('/delete-task/{id}', 'destroy');
+        Route::delete('/delete-task/{id}', 'delete');
     });
 
 

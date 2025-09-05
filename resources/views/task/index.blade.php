@@ -6,411 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>مهامي — إدارة المهام</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <style>
-        :root {
-            --bg: #f3faf7;
-            --card: #fff;
-            --text: #0e1a14;
-            --muted: #6d7a74;
-            --accent: #2fb46e;
-            --accent-2: #0f8a54;
-            --stroke: #e6efe9;
-            --shadow: 0 10px 30px rgba(16, 24, 20, .10), 0 2px 10px rgba(16, 24, 20, .05);
-            --radius: 16px;
-            --transition: .25s ease;
-            --zig-offset: 46px;
-            --max-card-w: 760px;
-        }
+        <link rel="preload" as="image" href="{{ asset('storage/background/task/ima1.webp') }}" fetchpriority="high">
+    <link rel="preload" as="image" href="{{ asset('storage/background/task/ima2.webp') }}">
+    <link rel="stylesheet" href="{{ asset('css/task.css') }}">
 
-        * {
-            box-sizing: border-box;
-            font-family: "Segoe UI", Tahoma, Arial, system-ui
-        }
-
-        body {
-            margin: 0;
-            background: var(--bg);
-            color: var(--text)
-        }
-
-        /* خلفية صور متحركة */
-        .bg-slideshow {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            overflow: hidden;
-            pointer-events: none
-        }
-
-        .bg-slideshow img {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0;
-            transform: scale(1);
-            transition: opacity 1.1s ease, transform 12s ease
-        }
-
-        .bg-slideshow img.active {
-            opacity: 1;
-            transform: scale(1.04)
-        }
-
-        .bg-slideshow::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: rgba(255, 255, 255, .35);
-            backdrop-filter: saturate(115%) blur(1px)
-        }
-
-        .wrap {
-            position: relative;
-            z-index: 5;
-            max-width: 1200px;
-            margin: 28px auto;
-            padding: 0 14px
-        }
-
-        header {
-            background: #ffffffcc;
-            backdrop-filter: blur(8px);
-            border: 1px solid var(--stroke);
-            border-radius: calc(var(--radius) + 4px);
-            padding: 18px 22px;
-            box-shadow: var(--shadow);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px
-        }
-
-        h1 {
-            margin: 0;
-            font-size: 22px;
-            background: linear-gradient(135deg, var(--accent-2), var(--accent));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text
-        }
-
-        .btn {
-            all: unset;
-            cursor: pointer;
-            padding: 12px 16px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, var(--accent), #43d184);
-            color: #fff;
-            font-weight: 800;
-            box-shadow: var(--shadow);
-            transition: transform var(--transition), box-shadow var(--transition);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px
-        }
-
-        .btn:hover {
-            transform: translateY(-2px)
-        }
-
-        .btn:disabled {
-            opacity: .55;
-            cursor: not-allowed
-        }
-
-        .btn-ghost {
-            background: #f5fff9;
-            color: var(--accent-2);
-            border: 1px solid var(--stroke)
-        }
-
-        .toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin: 16px 0
-        }
-
-        .search {
-            display: flex;
-            gap: 8px;
-            align-items: center
-        }
-
-        .input {
-            background: #fff;
-            border: 1px solid var(--stroke);
-            border-radius: 999px;
-            padding: 10px 14px;
-            min-width: 230px
-        }
-
-        .status {
-            margin-top: 12px;
-            font-size: 14px
-        }
-
-        .ok {
-            color: #0d7d4b;
-            background: #e8f7ef;
-            padding: 8px 12px;
-            border-radius: 10px
-        }
-
-        .err {
-            color: #b00020;
-            background: #ffebee;
-            padding: 8px 12px;
-            border-radius: 10px
-        }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 10px;
-            border-radius: 999px;
-            background: #f1fbf6;
-            border: 1px solid var(--stroke);
-            font-size: 12px
-        }
-
-        /* قائمة متعرّجة */
-        .zigwrap {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 18px;
-            margin-top: 6px
-        }
-
-        .card {
-            width: min(100%, var(--max-card-w));
-            background: var(--card);
-            border: 1px solid var(--stroke);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            padding: 16px;
-            display: flex;
-            gap: 12px;
-            transition: transform var(--transition), box-shadow var(--transition);
-            cursor: pointer
-        }
-
-        .card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 36px rgba(0, 0, 0, .12)
-        }
-
-        .card .left {
-            flex: 1 1 auto
-        }
-
-        .card .right {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            align-items: flex-end
-        }
-
-        .title {
-            font-weight: 900;
-            font-size: 18px
-        }
-
-        .meta {
-            color: var(--muted);
-            font-size: 13px
-        }
-
-        .row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap
-        }
-
-        .zigwrap .card:nth-child(odd) {
-            transform: translateX(calc(var(--zig-offset) * -1))
-        }
-
-        .zigwrap .card:nth-child(even) {
-            transform: translateX(var(--zig-offset))
-        }
-
-        .zigwrap .card:hover {
-            transform: translateY(-2px) translateX(0)
-        }
-
-        /* باجينيشن */
-        .pager {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 6px;
-            margin-top: 8px
-        }
-
-        .pager button {
-            all: unset;
-            padding: 8px 12px;
-            border-radius: 12px;
-            border: 1px solid var(--stroke);
-            background: #fff;
-            box-shadow: var(--shadow);
-            cursor: pointer;
-            font-weight: 700
-        }
-
-        .pager button[disabled] {
-            opacity: .5;
-            cursor: not-allowed
-        }
-
-        .pager .current {
-            background: linear-gradient(135deg, var(--accent), #43d184);
-            color: #fff;
-            border-color: transparent
-        }
-
-        /* شبكة تفاصيل أنيقة من خانتين */
-        .kv-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-
-        /* صندوق كل عنصر (عنوان + قيمة) */
-        .kv {
-            background: #fff;
-            border: 1px dashed var(--stroke);
-            border-radius: 16px;
-            padding: 12px 14px;
-            min-height: 72px;
-        }
-
-        /* عنوان الحقل */
-        .kvt {
-            font-weight: 800;
-            margin: 0 0 6px 0;
-            color: var(--text);
-        }
-
-        /* قيمة الحقل */
-        .kvv {
-            color: var(--muted);
-            white-space: pre-wrap;
-        }
-
-        @media (max-width: 640px) {
-            .kv-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        /* مودال */
-        .modal {
-            position: fixed;
-            inset: 0;
-            z-index: 20;
-            display: none;
-            align-items: center;
-            justify-content: center
-        }
-
-        .modal.on {
-            display: flex
-        }
-
-        .overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(0, 0, 0, .25);
-            backdrop-filter: blur(2px)
-        }
-
-        .sheet {
-            position: relative;
-            z-index: 1;
-            width: min(92vw, 720px);
-            background: #fff;
-            border: 1px solid var(--stroke);
-            border-radius: 22px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
-            padding: 18px
-        }
-
-        .sheet h3 {
-            margin: 0 0 8px 0
-        }
-
-        .sheet .close {
-            position: absolute;
-            top: 10px;
-            left: 10px
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px
-        }
-
-        .field {
-            display: flex;
-            flex-direction: column;
-            gap: 6px
-        }
-
-        .field input,
-        .field select,
-        .field textarea {
-            padding: 10px 12px;
-            border: 1px solid var(--stroke);
-            border-radius: 12px;
-            background: #fff
-        }
-
-        .sheet .footer {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 12px
-        }
-
-        @media (max-width:820px) {
-            :root {
-                --zig-offset: 0px
-            }
-
-            .card {
-                flex-direction: column
-            }
-
-            .card .right {
-                align-items: flex-start
-            }
-        }
-
-        @media (prefers-reduced-motion:reduce) {
-            .bg-slideshow img {
-                transition: none;
-                transform: none
-            }
-
-            .card,
-            .btn {
-                transition: none
-            }
-        }
-    </style>
 </head>
 
 <body>
-    <!-- خلفية -->
     <div class="bg-slideshow" aria-hidden="true">
         <img id="bgA" alt="" decoding="async" loading="eager">
         <img id="bgB" alt="" decoding="async" loading="lazy">
@@ -418,6 +20,17 @@
 
     <div class="wrap">
         <header>
+            <a class="btn btn-ghost btn-nav" href="{{ route('home') ?? '/' }}" aria-label="العودة للواجهة الرئيسية"
+                title="الواجهة الرئيسية">
+                <span class="icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 11l9-8 9 8"></path>
+                        <path d="M9 22V12h6v10"></path>
+                    </svg>
+                </span>
+                <span class="label">الرئيسية</span>
+            </a>
             <h1>مهامي</h1>
             <div class="row">
                 <button class="btn" id="btnOpenCreate">➕ إضافة مهمة</button>
@@ -434,7 +47,6 @@
             <span class="badge" id="countBadge">—</span>
         </div>
 
-        <!-- لوحة الفلترة -->
         <section class="card" id="filtersPanel" style="display:none; margin-top:-8px">
             <div class="form-grid">
                 <div class="field">
@@ -517,13 +129,11 @@
             </div>
         </section>
 
-        <!-- القائمة + باجينيشن + حالة -->
         <div class="zigwrap" id="cards"></div>
         <div class="pager" id="pager" style="display:none"></div>
         <div class="status" id="status"></div>
     </div>
 
-    <!-- مودال التفاصيل -->
     <div class="modal" id="modalDetails" role="dialog" aria-modal="true">
         <div class="overlay"></div>
         <div class="sheet">
@@ -536,7 +146,6 @@
         </div>
     </div>
 
-    <!-- مودال إنشاء/تعديل -->
     <div class="modal" id="modalForm" role="dialog" aria-modal="true">
         <div class="overlay"></div>
         <div class="sheet">
@@ -614,7 +223,6 @@
         (async function() {
             const token = document.querySelector('meta[name="csrf-token"]').content;
 
-            /* fetchJSON آمن */
             async function fetchJSON(url, init = {}) {
                 const baseHeaders = {
                     'Accept': 'application/json',
@@ -656,13 +264,12 @@
                 }
             }
 
-            /* خلفية متحركة */
             (function() {
                 const imgs = [
-                    "{{ asset('storage/background/ima1.jpg') }}",
-                    "{{ asset('storage/background/ima2.jpg') }}",
-                    "{{ asset('storage/background/ima3.jpg') }}",
-                    "{{ asset('storage/background/ima4.jpg') }}"
+                    "{{ asset('storage/background/task/ima1.jpg') }}",
+                    "{{ asset('storage/background/task/ima2.jpg') }}",
+                    "{{ asset('storage/background/task/ima3.jpg') }}",
+                    "{{ asset('storage/background/task/ima4.jpg') }}"
                 ];
                 const A = document.getElementById('bgA'),
                     B = document.getElementById('bgB');
@@ -689,7 +296,6 @@
                 }, 8000);
             })();
 
-            /* عناصر DOM */
             const cards = document.getElementById('cards');
             const pager = document.getElementById('pager');
             const statusEl = document.getElementById('status');
@@ -714,7 +320,6 @@
             const btnOpenCreate = document.getElementById('btnOpenCreate');
             const btnSave = document.getElementById('btnSave');
 
-            /* حقول النموذج */
             const f = {
                 id: document.getElementById('taskId'),
                 farm_id: document.getElementById('farm_id'),
@@ -726,7 +331,6 @@
                 priority: document.getElementById('priority'),
             };
 
-            /* حقول الفلترة */
             const flt = {
                 farm_id: document.getElementById('f_farm_id'),
                 type: document.getElementById('f_type'),
@@ -740,7 +344,6 @@
                 per_page: document.getElementById('f_per_page'),
             };
 
-            /* مساعدات مودالات */
             function setStatus(msg, ok = false, target = statusEl) {
                 target.textContent = msg || '';
                 target.className = 'status ' + (msg ? (ok ? 'ok' : 'err') : '');
@@ -759,7 +362,6 @@
             document.querySelectorAll('.modal .overlay').forEach(ov => ov.addEventListener('click', e => closeModal(
                 e.target.closest('.modal'))));
 
-            /* تحميل المزارع لخيارات select */
             async function loadFarmsOptions() {
                 try {
                     const data = await fetchJSON(`/user/farm/show-all-farms`);
@@ -783,18 +385,17 @@
             function fmtDate(d) {
                 if (!d) return '—';
                 const t = new Date(d);
-                return isNaN(t) ? d : t.toISOString().slice(0, 10); // YYYY-MM-DD
+                return isNaN(t) ? d : t.toISOString().slice(0, 10);
             }
 
             function fmtDT(s) {
                 if (!s) return '—';
                 let txt = String(s).trim();
 
-                // محاولات تفسير متعددة
-                let d = new Date(txt); // ISO-8601 يعمل مباشرة
-                if (isNaN(d)) d = new Date(txt.replace(' ', 'T')); // Y-m-d H:i:s → Y-m-dTH:i:s
-                if (isNaN(d)) d = new Date(txt + 'Z'); // جرّب اعتبارها UTC
-                if (isNaN(d)) return txt; // اظهر النص كما هو إن فشلت كل المحاولات
+                let d = new Date(txt);
+                if (isNaN(d)) d = new Date(txt.replace(' ', 'T'));
+                if (isNaN(d)) d = new Date(txt + 'Z');
+                if (isNaN(d)) return txt;
 
                 const yyyy = d.getFullYear();
                 const mm = String(d.getMonth() + 1).padStart(2, '0');
@@ -806,7 +407,6 @@
 
 
 
-            /* رسم الكروت */
             function renderTasks(items) {
                 const rank = {
                     'عالية': 1,
@@ -872,7 +472,7 @@
                     ((it && it.farm_id) ? it.farm_id : '—');
 
                 const rows = [
-                    ['الاسم', it.type], // نعرض نوع المهمة كاسم
+                    ['الاسم', it.type],
                     ['المزرعة', farmLabel],
                     ['التاريخ', fmtDate(it.date)],
                     ['التكرار', it.repeat_interval],
@@ -898,14 +498,13 @@
                 openModal(modalDetails);
             }
 
-            /* إنشاء/تعديل */
             btnOpenCreate.addEventListener('click', openCreate);
 
             function openCreate() {
                 form.reset();
                 f.id.value = '';
-                f.status.value = 'قيد التنفيذ'; // حسب default
-                f.priority.value = ''; // نتركها فارغة ليأخذ العمود default (متوسطة) إن لم تُرسل
+                f.status.value = 'قيد التنفيذ';
+                f.priority.value = '';
                 formTitle.textContent = 'إضافة مهمة';
                 btnSave.textContent = 'حفظ';
                 setStatus('', false, formStatus);
@@ -920,7 +519,6 @@
                 f.date.value = it.date || '';
                 f.repeat_interval.value = it.repeat_interval || '';
                 f.status.value = it.status || 'قيد التنفيذ';
-                // لو القيمة في الداتابيز null، نخليها فارغة
                 f.priority.value = it.priority || '';
                 f.description.value = it.description || '';
 
@@ -935,7 +533,6 @@
                 e.preventDefault();
                 const id = f.id.value ? Number(f.id.value) : null;
 
-                // ابدأ بالحقول الإلزامية + دوماً نرسل status
                 const payload = {
                     farm_id: f.farm_id.value ? Number(f.farm_id.value) : null,
                     type: (f.type.value || '').trim(),
@@ -943,7 +540,6 @@
                     status: f.status.value || 'قيد التنفيذ',
                 };
 
-                // أضف الحقول الاختيارية فقط إن كانت غير فارغة
                 const desc = (f.description.value || '').trim();
                 if (desc) payload.description = desc;
 
@@ -988,7 +584,6 @@
             });
 
 
-            /* حذف */
             async function doDelete(id, name) {
                 const ok = confirm(`هل أنت متأكد من حذف المهمة "${name || '#'+id}"؟`);
                 if (!ok) return;
@@ -1008,7 +603,6 @@
                 }
             }
 
-            /* فلترة + باجينيشن (7 لكل صفحة افتراضيًا) */
             let state = {
                 page: 1,
                 last_page: 1,
@@ -1104,7 +698,6 @@
                 resetPage: true
             }), 350);
 
-            /* أحداث فورية */
             qGlobal.addEventListener('input', debouncedFilter);
             btnSearch.addEventListener('click', () => doFilter({
                 resetPage: true
@@ -1134,11 +727,9 @@
                 Object.values(flt).forEach(el => el.value = (el.id === 'f_per_page' ? '7' : ''));
             });
 
-            /* تشغيل أولي */
             try {
                 await loadFarmsOptions();
             } catch (e) {
-                /* تجاهل */
             }
             await doFilter({
                 resetPage: true

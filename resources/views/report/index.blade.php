@@ -6,229 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>تقرير مالي — ملخص الفترة</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <style>
-        :root {
-            --bg: #f3faf7;
-            --card: #fff;
-            --text: #0e1a14;
-            --muted: #6d7a74;
-            --accent: #2fb46e;
-            --accent-2: #0f8a54;
-            --stroke: #e6efe9;
-            --shadow: 0 10px 30px rgba(16, 24, 20, .10), 0 2px 10px rgba(16, 24, 20, .05);
-            --radius: 18px;
-            --transition: .25s ease;
-            --max-card-w: 900px;
-        }
+        <link rel="preload" as="image" href="{{ asset('storage/background/report/ima1.webp') }}" fetchpriority="high">
+    <link rel="preload" as="image" href="{{ asset('storage/background/report/ima2.webp') }}">
+    <link rel="stylesheet" href="{{ asset('css/report.css') }}">
 
-        * {
-            box-sizing: border-box;
-            font-family: "Segoe UI", Tahoma, Arial, system-ui
-        }
-
-        body {
-            margin: 0;
-            background: var(--bg);
-            color: var(--text)
-        }
-
-        /* خلفية متحركة (نفس مهامي) */
-        .bg-slideshow {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            overflow: hidden;
-            pointer-events: none
-        }
-
-        .bg-slideshow img {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0;
-            transform: scale(1);
-            transition: opacity 1.1s ease, transform 12s ease
-        }
-
-        .bg-slideshow img.active {
-            opacity: 1;
-            transform: scale(1.04)
-        }
-
-        .bg-slideshow::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: rgba(255, 255, 255, .35);
-            backdrop-filter: saturate(115%) blur(1px)
-        }
-
-        .wrap {
-            position: relative;
-            z-index: 5;
-            max-width: 1200px;
-            margin: 28px auto;
-            padding: 0 14px
-        }
-
-        header {
-            background: #ffffffcc;
-            backdrop-filter: blur(8px);
-            border: 1px solid var(--stroke);
-            border-radius: calc(var(--radius) + 4px);
-            padding: 18px 22px;
-            box-shadow: var(--shadow);
-            display: flex;
-            justify-content: center;
-            align-items: center
-        }
-
-        h1 {
-            margin: 0;
-            font-size: 22px;
-            background: linear-gradient(135deg, var(--accent-2), var(--accent));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text
-        }
-
-        .center {
-            min-height: calc(100dvh - 140px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px
-        }
-
-        .card {
-            width: min(100%, var(--max-card-w));
-            background: var(--card);
-            border: 1px solid var(--stroke);
-            border-radius: 22px;
-            box-shadow: var(--shadow);
-            padding: 22px
-        }
-
-        .title {
-            font-weight: 900;
-            font-size: 20px;
-            margin: 0 0 12px
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 14px
-        }
-
-        @media(max-width:820px) {
-            .form-grid {
-                grid-template-columns: 1fr
-            }
-        }
-
-        .field {
-            display: flex;
-            flex-direction: column;
-            gap: 6px
-        }
-
-        .input {
-            background: #fff;
-            border: 1px solid var(--stroke);
-            border-radius: 14px;
-            padding: 12px 14px;
-            font-size: 16px;
-            width: 100%
-        }
-
-        .hint {
-            font-size: 12px;
-            color: var(--muted)
-        }
-
-        .actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 8px
-        }
-
-        .btn {
-            all: unset;
-            cursor: pointer;
-            padding: 12px 18px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, var(--accent), #43d184);
-            color: #fff;
-            font-weight: 800;
-            box-shadow: var(--shadow);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px
-        }
-
-        .btn:hover {
-            transform: translateY(-2px)
-        }
-
-        .btn:disabled {
-            opacity: .55;
-            cursor: not-allowed
-        }
-
-        .status {
-            margin-top: 10px;
-            font-size: 14px
-        }
-
-        .err {
-            color: #b00020;
-            background: #ffebee;
-            padding: 8px 12px;
-            border-radius: 12px;
-            display: inline-block
-        }
-
-        /* Toast علوي */
-        .toast {
-            position: fixed;
-            top: -80px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #0f8a54;
-            color: #fff;
-            padding: 12px 18px;
-            border-radius: 12px;
-            box-shadow: var(--shadow);
-            z-index: 50;
-            transition: top .35s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 700
-        }
-
-        .toast.show {
-            top: 16px;
-        }
-
-        .toast.error {
-            background: #b00020;
-        }
-    </style>
 </head>
 
 <body>
-    <!-- خلفية -->
     <div class="bg-slideshow" aria-hidden="true">
         <img id="bgA" alt="" decoding="async" loading="eager">
         <img id="bgB" alt="" decoding="async" loading="lazy">
     </div>
 
-    <!-- Toast -->
     <div id="toast" class="toast" role="status" aria-live="polite">—</div>
 
     <div class="wrap">
@@ -288,13 +77,12 @@
         (function() {
             const token = document.querySelector('meta[name="csrf-token"]').content;
 
-            // خلفية متحركة
             (function() {
                 const imgs = [
-                    "{{ asset('storage/background/ima1.jpg') }}",
-                    "{{ asset('storage/background/ima2.jpg') }}",
-                    "{{ asset('storage/background/ima3.jpg') }}",
-                    "{{ asset('storage/background/ima4.jpg') }}",
+                    "{{ asset('storage/background/report/ima1.jpg') }}",
+                    "{{ asset('storage/background/report/ima2.jpg') }}",
+                    "{{ asset('storage/background/report/ima3.jpg') }}",
+                    "{{ asset('storage/background/report/ima4.jpg') }}",
                 ];
                 const A = document.getElementById('bgA'),
                     B = document.getElementById('bgB');
@@ -321,7 +109,6 @@
                 }, 8000);
             })();
 
-            // Helpers
             async function fetchJSON(url, init = {}) {
                 const baseHeaders = {
                     'Accept': 'application/json',
@@ -364,7 +151,6 @@
                 document.getElementById('formStatus').innerHTML = msg ? `<span class="err">${msg}</span>` : '';
             }
 
-            // عناصر
             const f = {
                 from: document.getElementById('from'),
                 to: document.getElementById('to'),
@@ -374,7 +160,6 @@
             };
             const btnSend = document.getElementById('btnSend');
 
-            // تحميل المزارع لخيارات select (نفس endpoint السابق لديك)
             (async function loadFarms() {
                 try {
                     const data = await fetchJSON('/user/farm/show-all-farms');
@@ -390,10 +175,9 @@
                     });
                     if (cur) sel.value = cur;
                 } catch (e) {
-                    /* تجاهل بهدوء */ }
+                    }
             })();
 
-            // إرسال الطلب (GET /user/report/summary)
             document.getElementById('reportForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 setErr('');
@@ -421,9 +205,8 @@
                         method: 'GET',
                         headers: {
                             'X-CSRF-TOKEN': token
-                        } // ليس ضروريًا لـ GET لكن لا يضر
+                        }
                     });
-                    // نجاح: اشعار علوي
                     showToast(
                         'تم إنشاء التقرير وإرساله. يرجى التحقق من بريدك الإلكتروني لرؤية محتوى التقرير.'
                         );

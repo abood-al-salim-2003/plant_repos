@@ -6,9 +6,16 @@ use App\Models\FinancialRecord;
 use App\Models\CropSale;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class GenerateReportService
 {
+    /**
+     * ملاحظة: لو كنت تخزّن تلميح المزرعة داخل الوصف بشكل "farm:ID"
+     * يمكنك تفعيل السطر التالي ليُستخدم كخطة بديلة عندما لا يوجد عمود farm_id.
+     */
+    private const USE_DESC_FARM_HINT = false;
+
     /**
      * إنشاء تقرير مالي وتجاري بين تاريخين مع خيار التصفية بمزرعة/حالة المبيع.
      *
@@ -16,70 +23,63 @@ class GenerateReportService
      * @param  string      $to          تاريخ النهاية (Y-m-d)
      * @param  int|null    $farmId      (اختياري) فلترة على مزرعة معينة
      * @param  string|null $saleStatus  (اختياري) افتراضي "تم البيع"
-     * @return array                    <-- نُرجِع Array وليس JsonResponse
+     * @return array
      */
     public function generate(string $from, string $to, ?int $farmId = null, ?string $saleStatus = 'تم البيع'): array
     {
-        $userId = Auth::guard('user')->id();
+        $userId = Auth::guard('user')->id() ?? Auth::id();
+
+        // توحيد القيم المقبولة لحقل direction تفاديًا لاختلاف الصياغة
+        $incomeDirs  = ['دخل', 'الدخل', 'income', 'INCOME'];
+        $expenseDirs = ['نفقات', 'مصروف', 'المصروفات', 'expenses', 'expense', 'EXPENSE'];
 
         // ====== Queries أساسيات ======
         // الدخل
-        $incomeQuery = FinancialRecord::where('user_id', $userId)
-            ->where('direction', 'دخل')
+        $incomeQuery = FinancialRecord::query()
+            ->where('user_id', $userId)
+            ->whereIn('direction', $incomeDirs)
             ->whereBetween('date', [$from, $to]);
+        $this->applyFarmFilterToFinancial($incomeQuery, $farmId);
 
         // النفقات
-        $expenseQuery = FinancialRecord::where('user_id', $userId)
-            ->where('direction', 'نفقات')
+        $expenseQuery = FinancialRecord::query()
+            ->where('user_id', $userId)
+            ->whereIn('direction', $expenseDirs)
             ->whereBetween('date', [$from, $to]);
+        $this->applyFarmFilterToFinancial($expenseQuery, $farmId);
 
         // المبيعات
-        $salesQuery = CropSale::where('user_id', $userId)
-            ->whereBetween('sale_date', [$from, $to]);
-
-        // (اختياري) ربط السجلات المالية بالمزرعة إن كان لديك أسلوب ترميز داخل الوصف
-        if ($farmId) {
-            // إذا عندك عمود farm_id في FinancialRecord استخدمه مباشرة بدل الـdescription
-            // $incomeQuery->where('farm_id', $farmId);
-            // $expenseQuery->where('farm_id', $farmId);
-
-            // وإلا استخدم تلميح نصّي (حسب ما كان في شيفرتك):
-            $incomeQuery->where('description', 'like', "%farm:$farmId%");
-            $expenseQuery->where('description', 'like', "%farm:$farmId%");
-            $salesQuery->where('farm_id', $farmId);
-        }
-
-        if ($saleStatus) {
-            $salesQuery->where('status', $saleStatus);
-        }
+        $salesQuery = CropSale::query()
+            ->where('user_id', $userId)
+            ->whereBetween('sale_date', [$from, $to])
+            ->when($farmId, fn($q) => $q->where('farm_id', $farmId))
+            ->when($saleStatus, fn($q) => $q->where('status', $saleStatus));
 
         // ====== إجماليات ======
-        $totalIncome   = (float) $incomeQuery->sum('amount');
-        $totalExpense  = (float) $expenseQuery->sum('amount');
-        $totalSalesAmt = (float) $salesQuery->sum('total_price');
+        $totalIncome    = (float) (clone $incomeQuery)->sum('amount');
+        $totalExpense   = (float) (clone $expenseQuery)->sum('amount');
+        $totalSalesAmt  = (float) (clone $salesQuery)->sum('total_price');
+        $salesCount     = (int)   (clone $salesQuery)->count();
 
-        $grossRevenue  = $totalIncome + $totalSalesAmt;
-        $netProfit     = $grossRevenue - $totalExpense;
+        $grossRevenue   = $totalIncome + $totalSalesAmt;
+        $netProfit      = $grossRevenue - $totalExpense;
 
         // ====== تفصيلات ======
-        $incomeByCategory = $this->groupFinancialByCategory($userId, $from, $to, 'دخل', $farmId);
-        $expenseByCategory = $this->groupFinancialByCategory($userId, $from, $to, 'نفقات', $farmId);
+        $incomeByCategory  = $this->groupFinancialByCategory($userId, $from, $to, $incomeDirs,  $farmId);
+        $expenseByCategory = $this->groupFinancialByCategory($userId, $from, $to, $expenseDirs, $farmId);
 
-        $salesByCrop = CropSale::select(
+        $salesByCrop = (clone $salesQuery)
+            ->select(
                 'crop_name',
                 DB::raw('SUM(total_price) as total_sales'),
                 DB::raw('SUM(quantity) as total_quantity')
             )
-            ->where('user_id', $userId)
-            ->when($farmId, fn($q) => $q->where('farm_id', $farmId))
-            ->when($saleStatus, fn($q) => $q->where('status', $saleStatus))
-            ->whereBetween('sale_date', [$from, $to])
             ->groupBy('crop_name')
             ->orderByDesc('total_sales')
             ->get()
-            ->toArray();  // نعيد كمصفوفة وليس Collection
+            ->toArray();
 
-        // ====== نعيد مصفوفة موحّدة (ليست JsonResponse) ======
+        // ====== نعيد مصفوفة موحّدة ======
         return [
             'message' => 'تم توليد التقرير بنجاح',
             'period'  => [
@@ -91,12 +91,13 @@ class GenerateReportService
                 'sale_status' => $saleStatus,
             ],
             'totals'  => [
-                'income'         => $totalIncome,
-                'expenses'       => $totalExpense,
-                'sales'          => $totalSalesAmt,
-                'gross_revenue'  => $grossRevenue,
-                'net_profit'     => $netProfit,
-                'net_is_positive'=> $netProfit >= 0,
+                'sales_count'     => $salesCount,
+                'income'          => $totalIncome,
+                'expenses'        => $totalExpense,
+                'sales'           => $totalSalesAmt,
+                'gross_revenue'   => $grossRevenue,     // = income + sales
+                'net_profit'      => $netProfit,        // = gross_revenue - expenses
+                'net_is_positive' => $netProfit >= 0,
             ],
             'breakdowns' => [
                 'income_by_category'  => $incomeByCategory,
@@ -107,26 +108,48 @@ class GenerateReportService
     }
 
     /**
-     * تجميع السجلات المالية حسب التصنيف
+     * تجميع السجلات المالية حسب التصنيف.
      */
-    private function groupFinancialByCategory(int $userId, string $from, string $to, string $direction, ?int $farmId = null): array
-    {
-        $q = FinancialRecord::select('category', DB::raw('SUM(amount) as total'))
+    private function groupFinancialByCategory(
+        int $userId,
+        string $from,
+        string $to,
+        array $directions,
+        ?int $farmId = null
+    ): array {
+        $q = FinancialRecord::query()
+            ->select('category', DB::raw('SUM(amount) as total'))
             ->where('user_id', $userId)
-            ->where('direction', $direction)
+            ->whereIn('direction', $directions)
             ->whereBetween('date', [$from, $to]);
 
-        if ($farmId) {
-            // إن كان لديك عمود farm_id في FinancialRecord استخدمه هنا:
-            // $q->where('farm_id', $farmId);
-
-            // أو استخدم الإشارة النصّية كما في الأعلى
-            $q->where('description', 'like', "%farm:$farmId%");
-        }
+        $this->applyFarmFilterToFinancial($q, $farmId);
 
         return $q->groupBy('category')
             ->orderByDesc('total')
             ->get()
-            ->toArray(); // نعيد كمصفوفة
+            ->toArray();
+    }
+
+    /**
+     * تطبيق فلترة المزرعة على السجلات المالية:
+     * - إن وُجد عمود farm_id نستخدمه.
+     * - وإلا (اختياريًا) يمكن استخدام تلميح داخل الوصف "farm:ID" إذا كانت الخاصية مفعّلة.
+     */
+    private function applyFarmFilterToFinancial($query, ?int $farmId): void
+    {
+        if (!$farmId) {
+            return;
+        }
+
+        if (Schema::hasColumn('financial_records', 'farm_id')) {
+            $query->where('farm_id', $farmId);
+            return;
+        }
+
+        if (self::USE_DESC_FARM_HINT) {
+            $query->where('description', 'like', "%farm:$farmId%");
+        }
+        // إن لم يكن هناك عمود farm_id ولم نفعل التلميح النصّي، نتجنب الفلترة كي لا نخسر بيانات الدخل/النفقات.
     }
 }

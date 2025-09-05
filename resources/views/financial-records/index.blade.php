@@ -6,373 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>سجلاتي المالية — إدارة السجلات</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <style>
-        :root {
-            --bg: #f3faf7;
-            --card: #fff;
-            --text: #0e1a14;
-            --muted: #6d7a74;
-            --accent: #2fb46e;
-            --accent-2: #0f8a54;
-            --stroke: #e6efe9;
-            --shadow: 0 10px 30px rgba(16, 24, 20, .10), 0 2px 10px rgba(16, 24, 20, .05);
-            --radius: 16px;
-            --transition: .25s ease;
-            --zig-offset: 46px;
-            --max-card-w: 760px
-        }
+    <link rel="preload" as="image" href="{{ asset('storage/background/fin_rec/ima1.webp') }}" fetchpriority="high">
+    <link rel="preload" as="image" href="{{ asset('storage/background/fin_rec/ima2.webp') }}">
+    <link rel="stylesheet" href="{{ asset('css/fin_rec.css') }}">
 
-        * {
-            box-sizing: border-box;
-            font-family: "Segoe UI", Tahoma, Arial, system-ui
-        }
-
-        body {
-            margin: 0;
-            background: var(--bg);
-            color: var(--text)
-        }
-
-        .bg-slideshow {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            overflow: hidden;
-            pointer-events: none
-        }
-
-        .bg-slideshow img {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0;
-            transform: scale(1);
-            transition: opacity 1.1s ease, transform 12s ease
-        }
-
-        .bg-slideshow img.active {
-            opacity: 1;
-            transform: scale(1.04)
-        }
-
-        .bg-slideshow::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: rgba(255, 255, 255, .35);
-            backdrop-filter: saturate(115%) blur(1px)
-        }
-
-        .wrap {
-            position: relative;
-            z-index: 5;
-            max-width: 1200px;
-            margin: 28px auto;
-            padding: 0 14px
-        }
-
-        header {
-            background: #ffffffcc;
-            backdrop-filter: blur(8px);
-            border: 1px solid var(--stroke);
-            border-radius: calc(var(--radius) + 4px);
-            padding: 18px 22px;
-            box-shadow: var(--shadow);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px
-        }
-
-        h1 {
-            margin: 0;
-            font-size: 22px;
-            background: linear-gradient(135deg, var(--accent-2), var(--accent));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text
-        }
-
-        .btn {
-            all: unset;
-            cursor: pointer;
-            padding: 12px 16px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, var(--accent), #43d184);
-            color: #fff;
-            font-weight: 800;
-            box-shadow: var(--shadow);
-            transition: transform var(--transition), box-shadow var(--transition);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px
-        }
-
-        .btn:hover {
-            transform: translateY(-2px)
-        }
-
-        .btn:disabled {
-            opacity: .55;
-            cursor: not-allowed
-        }
-
-        .btn-ghost {
-            background: #f5fff9;
-            color: var(--accent-2);
-            border: 1px solid var(--stroke)
-        }
-
-        .toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin: 16px 0
-        }
-
-        .search {
-            display: flex;
-            gap: 8px;
-            align-items: center
-        }
-
-        .input {
-            background: #fff;
-            border: 1px solid var(--stroke);
-            border-radius: 999px;
-            padding: 10px 14px;
-            min-width: 230px
-        }
-
-        .status {
-            margin-top: 12px;
-            font-size: 14px
-        }
-
-        .ok {
-            color: #0d7d4b;
-            background: #e8f7ef;
-            padding: 8px 12px;
-            border-radius: 10px
-        }
-
-        .err {
-            color: #b00020;
-            background: #ffebee;
-            padding: 8px 12px;
-            border-radius: 10px
-        }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 10px;
-            border-radius: 999px;
-            background: #f1fbf6;
-            border: 1px solid var(--stroke);
-            font-size: 12px
-        }
-
-        .zigwrap {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 18px;
-            margin-top: 6px
-        }
-
-        .card {
-            width: min(100%, var(--max-card-w));
-            background: var(--card);
-            border: 1px solid var(--stroke);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            padding: 16px;
-            display: flex;
-            gap: 12px;
-            transition: transform var(--transition), box-shadow var(--transition);
-            cursor: pointer
-        }
-
-        .card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 36px rgba(0, 0, 0, .12)
-        }
-
-        .card .left {
-            flex: 1 1 auto
-        }
-
-        .card .right {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            align-items: flex-end
-        }
-
-        .title {
-            font-weight: 900;
-            font-size: 18px
-        }
-
-        .meta {
-            color: var(--muted);
-            font-size: 13px
-        }
-
-        .row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap
-        }
-
-        .zigwrap .card:nth-child(odd) {
-            transform: translateX(calc(var(--zig-offset) * -1))
-        }
-
-        .zigwrap .card:nth-child(even) {
-            transform: translateX(var(--zig-offset))
-        }
-
-        .zigwrap .card:hover {
-            transform: translateY(-2px) translateX(0)
-        }
-
-        .pager {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 6px;
-            margin-top: 8px
-        }
-
-        .pager button {
-            all: unset;
-            padding: 8px 12px;
-            border-radius: 12px;
-            border: 1px solid var(--stroke);
-            background: #fff;
-            box-shadow: var(--shadow);
-            cursor: pointer;
-            font-weight: 700
-        }
-
-        .pager button[disabled] {
-            opacity: .5;
-            cursor: not-allowed
-        }
-
-        .pager .current {
-            background: linear-gradient(135deg, var(--accent), #43d184);
-            color: #fff;
-            border-color: transparent
-        }
-
-        .modal {
-            position: fixed;
-            inset: 0;
-            z-index: 20;
-            display: none;
-            align-items: center;
-            justify-content: center
-        }
-
-        .modal.on {
-            display: flex
-        }
-
-        .overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(0, 0, 0, .25);
-            backdrop-filter: blur(2px)
-        }
-
-        .sheet {
-            position: relative;
-            z-index: 1;
-            width: min(92vw, 720px);
-            background: #fff;
-            border: 1px solid var(--stroke);
-            border-radius: 22px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
-            padding: 18px
-        }
-
-        .sheet h3 {
-            margin: 0 0 8px 0
-        }
-
-        .sheet .close {
-            position: absolute;
-            top: 10px;
-            left: 10px
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px
-        }
-
-        .field {
-            display: flex;
-            flex-direction: column;
-            gap: 6px
-        }
-
-        .field input,
-        .field select,
-        .field textarea {
-            padding: 10px 12px;
-            border: 1px solid var(--stroke);
-            border-radius: 12px;
-            background: #fff
-        }
-
-        .sheet .footer {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 12px
-        }
-
-        @media(max-width:820px) {
-            :root {
-                --zig-offset: 0
-            }
-
-            .card {
-                flex-direction: column
-            }
-
-            .card .right {
-                align-items: flex-start
-            }
-        }
-
-        @media(prefers-reduced-motion:reduce) {
-            .bg-slideshow img {
-                transition: none;
-                transform: none
-            }
-
-            .card,
-            .btn {
-                transition: none
-            }
-        }
-    </style>
 </head>
 
 <body>
 
-    <!-- خلفية الصور -->
     <div class="bg-slideshow" aria-hidden="true">
         <img id="bgA" alt="" decoding="async" loading="eager">
         <img id="bgB" alt="" decoding="async" loading="lazy">
@@ -380,6 +21,17 @@
 
     <div class="wrap">
         <header>
+            <a class="btn btn-ghost btn-nav" href="{{ route('home') ?? '/' }}" aria-label="العودة للواجهة الرئيسية"
+                title="الواجهة الرئيسية">
+                <span class="icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 11l9-8 9 8"></path>
+                        <path d="M9 22V12h6v10"></path>
+                    </svg>
+                </span>
+                <span class="label">الرئيسية</span>
+            </a>
             <h1>سجلاتي المالية</h1>
             <div class="row">
                 <button class="btn" id="btnOpenCreate">➕ إضافة سجل</button>
@@ -397,7 +49,6 @@
             <span class="badge" id="countBadge">—</span>
         </div>
 
-        <!-- لوحة الفلترة -->
         <section class="card" id="filtersPanel" style="display:none; margin-top:-8px">
             <div class="form-grid">
                 <div class="field">
@@ -472,13 +123,11 @@
             </div>
         </section>
 
-        <!-- قائمة الكروت + باجينيشن -->
         <div class="zigwrap" id="cards"></div>
         <div class="pager" id="pager" style="display:none"></div>
         <div class="status" id="status"></div>
     </div>
 
-    <!-- مودال التفاصيل -->
     <div class="modal" id="modalDetails" role="dialog" aria-modal="true">
         <div class="overlay"></div>
         <div class="sheet">
@@ -491,7 +140,6 @@
         </div>
     </div>
 
-    <!-- مودال إنشاء/تعديل -->
     <div class="modal" id="modalForm" role="dialog" aria-modal="true">
         <div class="overlay"></div>
         <div class="sheet">
@@ -556,20 +204,35 @@
         </div>
     </div>
 
-    <!-- سكربت -->
     <script>
-        ;
+        function fmtDT(s) {
+            if (!s) return '—';
+            const d = new Date(s);
+            if (isNaN(d)) return String(s);
+            return d.toLocaleString();
+        }
+
+        const CREATED_KEY = 'financial_records_created_at';
+        let createdAtMap = {};
+        try {
+            createdAtMap = JSON.parse(localStorage.getItem(CREATED_KEY) || '{}');
+        } catch {}
+
+        function saveCreatedMap() {
+            localStorage.setItem(CREATED_KEY, JSON.stringify(createdAtMap));
+        }
+
         (async function() {
             const token = document.querySelector('meta[name="csrf-token"]').content;
 
             async function fetchJSON(url, init = {}) {
                 const baseHeaders = {
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
                 };
                 init.headers = {
                     ...(init.headers || {}),
-                    ...baseHeaders
+                    ...baseHeaders,
                 };
                 init.credentials = 'include';
                 const resp = await fetch(url, init);
@@ -581,9 +244,9 @@
                 }
                 let data;
                 try {
-                    data = JSON.parse(raw)
+                    data = JSON.parse(raw);
                 } catch {
-                    throw new Error('فشل تحليل JSON')
+                    throw new Error('فشل تحليل JSON');
                 }
                 if (!resp.ok || data?.ok === false) {
                     const validation = data?.errors ? Object.values(data.errors).flat().join(' | ') : '';
@@ -600,17 +263,16 @@
                 let t;
                 return (...a) => {
                     clearTimeout(t);
-                    t = setTimeout(() => fn(...a), d)
-                }
+                    t = setTimeout(() => fn(...a), d);
+                };
             }
 
-            // خلفية
             (function() {
                 const imgs = [
-                    "{{ asset('storage/background/ima1.jpg') }}",
-                    "{{ asset('storage/background/ima2.jpg') }}",
-                    "{{ asset('storage/background/ima3.jpg') }}",
-                    "{{ asset('storage/background/ima4.jpg') }}",
+                    "{{ asset('storage/background/fin_rec/ima1.jpg') }}",
+                    "{{ asset('storage/background/fin_rec/ima2.jpg') }}",
+                    "{{ asset('storage/background/fin_rec/ima3.jpg') }}",
+                    "{{ asset('storage/background/fin_rec/ima4.jpg') }}",
                 ];
                 const A = document.getElementById('bgA'),
                     B = document.getElementById('bgB');
@@ -619,7 +281,7 @@
                     active = A,
                     idle = B;
                 const setSrc = (el, src) => {
-                    if (el) el.src = src
+                    if (el) el.src = src;
                 };
                 setSrc(A, imgs[0]);
                 A.classList.add('active');
@@ -637,7 +299,6 @@
                 }, 8000);
             })();
 
-            // عناصر
             const cards = document.getElementById('cards');
             const pager = document.getElementById('pager');
             const statusEl = document.getElementById('status');
@@ -672,7 +333,6 @@
                 reference_number: document.getElementById('reference_number'),
             };
 
-
             const flt = {
                 type: document.getElementById('f_type'),
                 category: document.getElementById('f_category'),
@@ -695,80 +355,78 @@
             }
 
             function openModal(el) {
-                el.classList.add('on')
+                el.classList.add('on');
             }
 
             function closeModal(el) {
                 el.classList.remove('on');
-                setStatus('', false, formStatus)
+                setStatus('', false, formStatus);
             }
 
-            document.querySelectorAll('[data-close]').forEach(btn => {
+            document.querySelectorAll('[data-close]').forEach((btn) => {
                 btn.addEventListener('click', () => closeModal(document.getElementById(btn.dataset.close)));
             });
-            document.querySelectorAll('.modal .overlay').forEach(ov => {
+            document.querySelectorAll('.modal .overlay').forEach((ov) => {
                 ov.addEventListener('click', (e) => closeModal(e.target.closest('.modal')));
             });
 
-            // رسم الكروت
             function renderRecords(items) {
                 cards.innerHTML = '';
-                items.forEach(it => {
+                items.forEach((it) => {
                     const card = document.createElement('div');
                     card.className = 'card';
                     card.dataset.id = it.id;
-                    const amountTxt = (it.amount != null) ? Number(it.amount).toFixed(2) : '—';
+                    const amountTxt = it.amount != null ? Number(it.amount).toFixed(2) : '—';
                     card.innerHTML = `
-                    <div class="left">
-                        <div class="title">📅 ${it.date ?? '—'} — 💵 ${amountTxt}</div>
-                        <div class="row" style="margin:6px 0">
-                        <span class="badge">↔️ الاتجاه: ${it.direction ?? '—'}</span>
-                        <span class="badge">🗂️ الفئة: ${it.category ?? '—'}</span>
-                        <span class="badge">🔢 المرجع: ${it.reference_number ?? '—'}</span>
-                        </div>
-                        <div class="meta">${(it.description ?? '').toString().slice(0,160) || '—'}${(it.description && it.description.length>160)?'…':''}</div>
-                    </div>
-                    <div class="right">
-                        <button class="btn btn-ghost btn-edit">✏️ تعديل</button>
-                        <button class="btn btn-ghost btn-del">🗑️ حذف</button>
-                    </div>
-                    `;
+          <div class="left">
+            <div class="title">📅 ${it.date ?? '—'} — 💵 ${amountTxt}</div>
+            <div class="row" style="margin:6px 0">
+              <span class="badge">↔️ الاتجاه: ${it.direction ?? '—'}</span>
+              <span class="badge">🗂️ الفئة: ${it.category ?? '—'}</span>
+              <span class="badge">🔢 المرجع: ${it.reference_number ?? '—'}</span>
+            </div>
+            <div class="meta">${(it.description ?? '').toString().slice(0, 160) || '—'}${(it.description && it.description.length > 160) ? '…' : ''}</div>
+          </div>
+          <div class="right">
+            <button class="btn btn-ghost btn-edit">✏️ تعديل</button>
+            <button class="btn btn-ghost btn-del">🗑️ حذف</button>
+          </div>
+        `;
                     card.addEventListener('click', (e) => {
                         if (e.target.closest('.btn-edit') || e.target.closest('.btn-del')) return;
                         openDetails(it);
                     });
                     card.querySelector('.btn-edit').addEventListener('click', () => openEdit(it));
                     card.querySelector('.btn-del').addEventListener('click', () => doDelete(it.id, it
-                        .reference));
+                        .reference_number));
                     cards.appendChild(card);
                 });
             }
 
             function openDetails(it) {
                 detailsBody.innerHTML = '';
+
+                const created = it.created_at || createdAtMap[it.id] || it.updated_at || null;
+
                 const rows = [
                     ['التاريخ', it.date],
                     ['المبلغ', it.amount],
-                    ['النوع', it.type],
+                    ['الاتجاه', it.direction],
                     ['الفئة', it.category],
-                    ['طريقة الدفع', it.payment_method],
                     ['الوصف', it.description],
-                    ['ملاحظات', it.notes],
-                    ['مرجع/رقم', it.reference],
-                    ['أضيف في', it.created_at],
-                    ['آخر تعديل', it.updated_at],
+                    ['مرجع/رقم', it.reference_number],
+                    ['أضيف في', created ? fmtDT(created) : '—'],
                 ];
                 rows.forEach(([k, v]) => {
                     const d = document.createElement('div');
                     d.className = 'field';
                     d.innerHTML =
-                        `<label style="font-weight:700">${k}</label><div class="meta">${(v ?? '—')}</div>`;
+                        `<label style="font-weight:700">${k}</label><div class="meta">${v ?? '—'}</div>`;
                     detailsBody.appendChild(d);
                 });
                 openModal(modalDetails);
             }
 
-            // إنشاء/تعديل
             document.getElementById('btnOpenCreate').addEventListener('click', openCreate);
 
             function openCreate() {
@@ -800,8 +458,8 @@
                 const payload = {
                     date: f.date.value || null,
                     amount: f.amount.value !== '' ? Number(f.amount.value) : null,
-                    direction: f.direction.value, // 'دخل' أو 'نفقات'
-                    category: f.category.value, // إحدى القيم المحددة
+                    direction: f.direction.value,
+                    category: f.category.value,
                     description: f.description.value?.trim() || null,
                     reference_number: f.reference_number.value?.trim() || null,
                 };
@@ -816,14 +474,24 @@
                         url = `/user/financialrecord/add-financialrecord`;
                         method = 'POST';
                     }
-                    await fetchJSON(url, {
+
+                    const resp = await fetchJSON(url, {
                         method,
                         headers: {
                             'X-CSRF-TOKEN': token,
-                            'Content-Type': 'application/json'
+                            'Content-Type': 'application/json',
                         },
-                        body: JSON.stringify(payload)
+                        body: JSON.stringify(payload),
                     });
+
+                    if (!id) {
+                        const newId = resp?.data?.id ?? resp?.id;
+                        if (newId) {
+                            createdAtMap[newId] = new Date().toISOString();
+                            saveCreatedMap();
+                        }
+                    }
+
                     setStatus(id ? 'تم تحديث السجل بنجاح' : 'تمت إضافة السجل بنجاح', true, formStatus);
                     await doFilter({
                         resetPage: true
@@ -833,14 +501,14 @@
                     console.error(err);
                     const errs = err?.data?.errors ? Object.values(err.data.errors).flat().join(' | ') :
                         '';
-                    setStatus((errs || err.message), false, formStatus);
+                    setStatus(errs || err.message, false, formStatus);
                 } finally {
                     btnSave.disabled = false;
                 }
             });
 
             async function doDelete(id, ref) {
-                const ok = confirm(`هل أنت متأكد من حذف السجل "${ref || '#'+id}"؟`);
+                const ok = confirm(`هل أنت متأكد من حذف السجل "${ref || '#' + id}"؟`);
                 if (!ok) return;
                 try {
                     setStatus('جاري الحذف…');
@@ -848,7 +516,7 @@
                         method: 'DELETE',
                         headers: {
                             'X-CSRF-TOKEN': token
-                        }
+                        },
                     });
                     setStatus('تم حذف السجل بنجاح', true);
                     await doFilter();
@@ -858,7 +526,6 @@
                 }
             }
 
-            // فلترة + باجينيشن (افتراضي 5)
             let state = {
                 page: 1,
                 last_page: 1,
@@ -874,7 +541,7 @@
                 if (flt.payment_method.value.trim()) p.set('payment_method', flt.payment_method.value.trim());
                 if (flt.description.value.trim()) p.set('description', flt.description.value.trim());
                 if (flt.notes.value.trim()) p.set('notes', flt.notes.value.trim());
-                if (flt.reference.value.trim()) p.set('reference', flt.reference.value.trim());
+                if (flt.reference.value.trim()) p.set('reference_number', flt.reference.value.trim());
 
                 if (flt.amount_min.value !== '') p.set('amount_min', flt.amount_min.value);
                 if (flt.amount_max.value !== '') p.set('amount_max', flt.amount_max.value);
@@ -944,12 +611,14 @@
                 if (cur !== 1 && cur !== lp) show.push(cur);
                 if (cur + 1 < lp) show.push(cur + 1);
                 if (!show.includes(lp)) show.push(lp);
-                [...new Set(show)].sort((a, b) => a - b).forEach(n => {
-                    mkBtn(String(n), false, () => {
-                        state.page = n;
-                        doFilter();
-                    }, n === cur);
-                });
+                [...new Set(show)]
+                .sort((a, b) => a - b)
+                    .forEach((n) => {
+                        mkBtn(String(n), false, () => {
+                            state.page = n;
+                            doFilter();
+                        }, n === cur);
+                    });
 
                 mkBtn('التالي', cur >= lp, () => {
                     state.page = Math.min(lp, cur + 1);
@@ -976,31 +645,43 @@
                 });
             });
 
-            [flt.sort_by, flt.sort_dir].forEach(el => el.addEventListener('change', () => doFilter({
-                resetPage: true
-            })));
-            [flt.type, flt.category, flt.payment_method, flt.description, flt.notes, flt.reference,
-                flt.amount_min, flt.amount_max, flt.date_from, flt.date_to, flt.per_page
-            ].forEach(el => el.addEventListener('input', debouncedFilter));
+            [flt.sort_by, flt.sort_dir].forEach((el) =>
+                el.addEventListener('change', () => doFilter({
+                    resetPage: true
+                })),
+            );
+            [
+                flt.type,
+                flt.category,
+                flt.payment_method,
+                flt.description,
+                flt.notes,
+                flt.reference,
+                flt.amount_min,
+                flt.amount_max,
+                flt.date_from,
+                flt.date_to,
+                flt.per_page,
+            ].forEach((el) => el.addEventListener('input', debouncedFilter));
 
             btnToggleFilters.addEventListener('click', () => {
-                const st = (filtersPanel.style.display || 'none');
-                filtersPanel.style.display = (st === 'none') ? 'block' : 'none';
+                const st = filtersPanel.style.display || 'none';
+                filtersPanel.style.display = st === 'none' ? 'block' : 'none';
             });
             btnFiltersApply.addEventListener('click', () => doFilter({
                 resetPage: true
             }));
             btnFiltersReset.addEventListener('click', () => {
-                Object.values(flt).forEach(el => el.value = (el.id === 'f_per_page' ? '5' : ''));
+                Object.values(flt).forEach((el) => (el.value = el.id === 'f_per_page' ? '5' : ''));
                 debouncedFilter();
             });
 
-            // بدء التشغيل
             await doFilter({
                 resetPage: true
             });
         })();
     </script>
+
 </body>
 
 </html>
